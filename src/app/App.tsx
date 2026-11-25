@@ -1,0 +1,190 @@
+import type { KeyBinding } from '@codemirror/view'
+import { useCallback, useEffect, useMemo, useRef, useState } from 'react'
+import { InputPanel } from '../components/editor/InputPanel'
+import { OutputPanel } from '../components/editor/OutputPanel'
+import type { SqlEditorHandle } from '../components/editor/SqlEditor'
+import { Header } from '../components/layout/Header'
+import { StatusBar } from '../components/layout/StatusBar'
+import { Toolbar, type MobilePane } from '../components/toolbar/Toolbar'
+import { Toast } from '../components/ui/Toast'
+import { useToast } from '../hooks/useToast'
+import { useMediaQuery } from '../hooks/useMediaQuery'
+import { useTheme } from '../hooks/useTheme'
+import { useWorkspace } from '../hooks/useWorkspace'
+import { copyText } from '../lib/clipboard'
+import { downloadTextFile, sqlFilename } from '../lib/download'
+import { isMac, MOD_KEY } from '../lib/platform'
+
+const CLEAR_CONFIRM_MS = 3000
+
+export function App() {
+  const workspace = useWorkspace()
+  const { theme, toggle: toggleTheme } = useTheme()
+  const isNarrow = useMediaQuery('(max-width: 767px)')
+  const [mobilePane, setMobilePane] = useState<MobilePane>('input')
+  const [copied, setCopied] = useState(false)
+  const [clearArmed, setClearArmed] = useState(false)
+  const { toast, showToast } = useToast()
+  const inputEditorRef = useRef<SqlEditorHandle>(null)
+
+  const { format, output, input, clear } = workspace
+
+  const handleFormat = useCallback(async () => {
+    if (input.trim() === '') {
+      showToast('Add some SQL to format first.')
+      return
+    }
+    await format()
+    if (isNarrow) setMobilePane('output')
+  }, [format, input, isNarrow, showToast])
+
+  const handleCopy = useCallback(async () => {
+    if (output === '') {
+      showToast('Nothing to copy yet. Format a query first.')
+      return
+    }
+    const ok = await copyText(output)
+    if (ok) {
+      setCopied(true)
+      showToast('Copied formatted SQL')
+    } else {
+      showToast('Copy failed. Select the output and copy it manually.')
+    }
+  }, [output, showToast])
+
+  useEffect(() => {
+    if (!copied) return
+    const timer = setTimeout(() => setCopied(false), 1600)
+    return () => clearTimeout(timer)
+  }, [copied])
+
+  const handleDownload = useCallback(() => {
+    if (output === '') return
+    const filename = sqlFilename()
+    downloadTextFile(output, filename)
+    showToast(`Downloaded ${filename}`)
+  }, [output, showToast])
+
+  // Clearing asks for a second press instead of a dialog, and stays undoable.
+  const handleClear = useCallback(() => {
+    if (input === '') return
+    if (!clearArmed) {
+      setClearArmed(true)
+      showToast(`Press clear again to remove the input (${MOD_KEY} ⇧ ⌫)`)
+      return
+    }
+    setClearArmed(false)
+    clear()
+    showToast('Input cleared. Use restore to bring it back.')
+    inputEditorRef.current?.focus()
+  }, [clear, clearArmed, input, showToast])
+
+  useEffect(() => {
+    if (!clearArmed) return
+    const timer = setTimeout(() => setClearArmed(false), CLEAR_CONFIRM_MS)
+    return () => clearTimeout(timer)
+  }, [clearArmed])
+
+  const handleGoToError = useCallback(
+    (line: number, column?: number) => {
+      if (isNarrow) setMobilePane('input')
+      // Wait for the input panel to be visible before moving the cursor.
+      requestAnimationFrame(() => inputEditorRef.current?.goTo(line, column))
+    },
+    [isNarrow],
+  )
+
+  // Latest handlers, read by key bindings that are created once.
+  const actionsRef = useRef({ handleFormat, handleCopy, handleClear })
+  useEffect(() => {
+    actionsRef.current = { handleFormat, handleCopy, handleClear }
+  })
+
+  const editorShortcuts = useMemo<KeyBinding[]>(
+    () => [
+      { key: 'Mod-Enter', run: () => (void actionsRef.current.handleFormat(), true) },
+      { key: 'Mod-Shift-c', run: () => (void actionsRef.current.handleCopy(), true) },
+      { key: 'Mod-Shift-Backspace', run: () => (actionsRef.current.handleClear(), true) },
+    ],
+    [],
+  )
+
+  // The same shortcuts when focus is outside the editors.
+  useEffect(() => {
+    const onKeyDown = (event: KeyboardEvent) => {
+      if (event.defaultPrevented) return
+      const mod = isMac ? event.metaKey : event.ctrlKey
+      if (!mod || event.altKey) return
+      if (event.key === 'Enter' && !event.shiftKey) {
+        event.preventDefault()
+        void actionsRef.current.handleFormat()
+      } else if (event.shiftKey && event.key.toLowerCase() === 'c') {
+        event.preventDefault()
+        void actionsRef.current.handleCopy()
+      } else if (event.shiftKey && event.key === 'Backspace') {
+        event.preventDefault()
+        actionsRef.current.handleClear()
+      }
+    }
+    window.addEventListener('keydown', onKeyDown)
+    return () => window.removeEventListener('keydown', onKeyDown)
+  }, [])
+
+  const showInput = !isNarrow || mobilePane === 'input'
+  const showOutput = !isNarrow || mobilePane === 'output'
+
+  return (
+    <div className="flex h-full flex-col overflow-hidden">
+      <Header theme={theme} onToggleTheme={toggleTheme} />
+      <Toolbar
+        formatting={workspace.status === 'formatting'}
+        canFormat={input.trim() !== ''}
+        onFormat={() => void handleFormat()}
+        preferences={workspace.preferences}
+        onPreferencesChange={workspace.updatePreferences}
+        canRestore={workspace.previousInput !== null}
+        onRestore={workspace.restore}
+        canSwap={output !== '' && output !== input}
+        onSwap={workspace.moveOutputToInput}
+        isNarrow={isNarrow}
+        mobilePane={mobilePane}
+        onMobilePaneChange={setMobilePane}
+      />
+      <main className="flex min-h-0 flex-1 md:divide-x md:divide-line">
+        <InputPanel
+          hidden={!showInput}
+          editorRef={inputEditorRef}
+          value={input}
+          onChange={workspace.setInput}
+          dialect={workspace.preferences.dialect}
+          onDialectChange={(dialect) => workspace.updatePreferences({ dialect })}
+          onLoadExample={(example) => {
+            workspace.loadExample(example)
+            if (isNarrow) setMobilePane('output')
+            showToast(`Loaded “${example.title}”`)
+          }}
+          onClear={handleClear}
+          clearArmed={clearArmed}
+          shortcuts={editorShortcuts}
+          errorLine={workspace.error?.line ?? null}
+        />
+        <OutputPanel
+          hidden={!showOutput}
+          value={output}
+          dialect={workspace.preferences.dialect}
+          status={workspace.status}
+          error={workspace.error}
+          warning={workspace.warning}
+          copied={copied}
+          onCopy={() => void handleCopy()}
+          onDownload={handleDownload}
+          onGoToError={handleGoToError}
+          onFormat={() => void handleFormat()}
+          shortcuts={editorShortcuts}
+        />
+      </main>
+      <StatusBar dialect={workspace.preferences.dialect} statistics={workspace.statistics} status={workspace.status} />
+      <Toast message={toast} />
+    </div>
+  )
+}

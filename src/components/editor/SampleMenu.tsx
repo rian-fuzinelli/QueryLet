@@ -1,0 +1,90 @@
+import { BookOpen, ChevronDown } from 'lucide-react'
+import { useCallback, useEffect, useId, useRef, useState, type KeyboardEvent } from 'react'
+import { DIALECTS } from '../../features/sql-formatter/dialects'
+import { QUERY_EXAMPLES, type QueryExample } from '../../features/query-examples/examples'
+import { useDismiss } from '../../hooks/useDismiss'
+import { cn } from '../../lib/cn'
+
+interface SampleMenuProps {
+  onSelect: (example: QueryExample) => void
+}
+
+export function SampleMenu({ onSelect }: SampleMenuProps) {
+  const [open, setOpen] = useState(false)
+  const rootRef = useRef<HTMLDivElement>(null)
+  const buttonRef = useRef<HTMLButtonElement>(null)
+  const itemsRef = useRef<Array<HTMLButtonElement | null>>([])
+  const menuId = useId()
+  const close = useCallback(() => setOpen(false), [])
+  useDismiss(rootRef, open, close)
+
+  useEffect(() => {
+    if (open) itemsRef.current[0]?.focus()
+  }, [open])
+
+  const onMenuKeyDown = (event: KeyboardEvent<HTMLDivElement>) => {
+    const items = itemsRef.current.filter((el): el is HTMLButtonElement => el !== null)
+    const current = items.indexOf(document.activeElement as HTMLButtonElement)
+    let next = -1
+    if (event.key === 'ArrowDown') next = (current + 1) % items.length
+    else if (event.key === 'ArrowUp') next = (current - 1 + items.length) % items.length
+    else if (event.key === 'Home') next = 0
+    else if (event.key === 'End') next = items.length - 1
+    else if (event.key === 'Tab') setOpen(false)
+    else if (event.key === 'Escape') buttonRef.current?.focus()
+    if (next >= 0) {
+      event.preventDefault()
+      items[next]?.focus()
+    }
+  }
+
+  return (
+    <div ref={rootRef} className="relative">
+      <button
+        ref={buttonRef}
+        type="button"
+        aria-haspopup="menu"
+        aria-expanded={open}
+        aria-controls={menuId}
+        onClick={() => setOpen((o) => !o)}
+        className={cn(
+          'inline-flex h-7 items-center gap-1.5 rounded-md px-2 text-xs font-medium text-muted transition-colors duration-100 hover:bg-hover hover:text-fg',
+          open && 'bg-hover text-fg',
+        )}
+      >
+        <BookOpen className="size-[14px]" aria-hidden="true" />
+        Samples
+        <ChevronDown className="size-3" aria-hidden="true" />
+      </button>
+      {open && (
+        <div
+          id={menuId}
+          role="menu"
+          aria-label="Sample queries"
+          onKeyDown={onMenuKeyDown}
+          className="absolute right-0 top-full z-40 mt-1.5 w-[280px] max-w-[calc(100vw-24px)] rounded-lg border border-line-strong bg-raised p-1 shadow-[0_12px_32px_rgb(0_0_0/0.35)]"
+        >
+          {QUERY_EXAMPLES.map((example, index) => (
+            <button
+              key={example.id}
+              ref={(el) => {
+                itemsRef.current[index] = el
+              }}
+              type="button"
+              role="menuitem"
+              tabIndex={-1}
+              onClick={() => {
+                onSelect(example)
+                setOpen(false)
+              }}
+              className="flex w-full items-center justify-between gap-3 rounded-md px-2.5 py-1.5 text-left text-[13px] text-fg outline-none hover:bg-hover focus-visible:bg-hover focus-visible:outline-none"
+            >
+              <span className="truncate">{example.title}</span>
+              <span className="shrink-0 text-xs text-faint">{DIALECTS[example.dialect].shortLabel}</span>
+            </button>
+          ))}
+        </div>
+      )}
+    </div>
+  )
+}
