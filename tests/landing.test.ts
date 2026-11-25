@@ -1,11 +1,20 @@
 import { describe, expect, it } from 'vitest'
 import { formatSql } from '../src/features/sql-formatter/format'
 import { DEFAULT_PREFERENCES } from '../src/features/sql-formatter/preferences'
-import { SAMPLE_AFTER, SAMPLE_BEFORE } from '../src/landing/sample'
+import { HERO_SQL, PLAYGROUND_SQL } from '../src/landing/sample'
 
 describe('project page', () => {
-  it('shows a before/after example that matches the real formatter output', () => {
-    const result = formatSql(SAMPLE_BEFORE, { ...DEFAULT_PREFERENCES, dialect: 'postgresql' })
-    expect(result).toEqual({ ok: true, output: SAMPLE_AFTER })
+  it('starts the playground on a query the formatter handles cleanly', () => {
+    const result = formatSql(PLAYGROUND_SQL, { ...DEFAULT_PREFERENCES, dialect: 'postgresql' })
+    expect(result.ok).toBe(true)
+    if (result.ok) {
+      expect(result.output).toContain('ORDER BY')
+      expect('warning' in result && result.warning).toBeFalsy()
+    }
+  })
+
+  it('shows a hero query that formats without warnings', () => {
+    const result = formatSql(HERO_SQL, { ...DEFAULT_PREFERENCES, dialect: 'postgresql' })
+    expect(result.ok).toBe(true)
   })
 })

@@ -10,6 +10,7 @@ import {
 import { useDismiss } from '../../hooks/useDismiss'
 import { cn } from '../../lib/cn'
 import { SegmentedControl } from '../ui/SegmentedControl'
+import { TOOL_BUTTON } from '../ui/buttonVariants'
 
 interface PreferencesPopoverProps {
   preferences: FormatPreferences
@@ -57,16 +58,16 @@ export function PreferencesPopover({ preferences, onChange, compact = false }: P
         aria-label={compact ? 'Formatting preferences' : undefined}
         onClick={() => setOpen((o) => !o)}
         className={cn(
-          'inline-flex h-8 items-center gap-2 rounded-md border border-line bg-btn px-2.5 text-sm font-medium text-fg transition-colors duration-100 hover:border-line-strong hover:bg-btn-hover',
+          TOOL_BUTTON,
           open && 'border-line-strong bg-btn-hover',
         )}
       >
-        <SlidersHorizontal className="size-[14px] text-muted" aria-hidden="true" />
+        <SlidersHorizontal aria-hidden="true" />
         {!compact && (
           <>
-            <span>Preferences</span>
+            <span>Options</span>
             <span className="hidden font-normal text-muted lg:inline">{summary}</span>
-            <ChevronDown className={cn('size-3.5 text-muted transition-transform duration-150', open && 'rotate-180')} aria-hidden="true" />
+            <ChevronDown className={cn('!size-3.5 text-muted transition-transform duration-150', open && 'rotate-180')} aria-hidden="true" />
           </>
         )}
       </button>
@@ -76,7 +77,7 @@ export function PreferencesPopover({ preferences, onChange, compact = false }: P
           id={panelId}
           role="dialog"
           aria-label="Formatting preferences"
-          className="fixed inset-x-3 top-[96px] z-40 rounded-lg sm:absolute sm:inset-x-auto sm:left-0 sm:top-full sm:mt-1.5 sm:w-[300px] border border-line ql-pop-in bg-raised p-1 shadow-[var(--ql-shadow)]"
+          className="fixed inset-x-3 top-[120px] z-40 rounded-xl sm:absolute sm:inset-x-auto sm:left-0 sm:top-full sm:mt-1.5 sm:w-[300px] border border-line ql-pop-in bg-raised p-1 shadow-[var(--ql-shadow)]"
         >
           <Row label="Keyword case">
             <SegmentedControl

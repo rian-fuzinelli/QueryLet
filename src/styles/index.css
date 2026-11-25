@@ -3,97 +3,142 @@
 /*
  * Querylet visual system
  *
- * Built on the conventions developers already know from GitHub: canvas and
- * "subtle" surfaces, 6px radii, bordered buttons, file-viewer boxes and
- * check-style status icons. Querylet's own voice is a single amber accent,
- * used for the primary action, the brand mark, focus and SQL keywords.
+ * Warm paper and ink, with one violet accent for the brand, focus and SQL
+ * keywords. Primary actions are solid ink. Code always sits on a dark pane,
+ * in both themes, so SQL reads the same everywhere (see .ql-code).
  */
 
 @custom-variant light (&:where([data-theme='light'], [data-theme='light'] *));
 
 :root {
-  color-scheme: dark;
-
-  --ql-bg: #0d1117;
-  --ql-panel: #161b22;
-  --ql-raised: #161b22;
-  --ql-btn: #21262d;
-  --ql-btn-hover: #292e36;
-  --ql-hover: #1c2129;
-  --ql-border: #30363d;
-  --ql-border-muted: #21262d;
-  --ql-border-strong: #3d444d;
-  --ql-text: #e6edf3;
-  --ql-text-muted: #8b949e;
-  --ql-text-faint: #6e7681;
-  --ql-accent: #e3a94f;
-  --ql-accent-hover: #ecb865;
-  --ql-accent-ink: #1d1406;
-  --ql-accent-soft: rgb(227 169 79 / 0.12);
-  --ql-success: #3fb950;
-  --ql-warning: #d29922;
-  --ql-danger: #f85149;
-  --ql-danger-soft: rgb(248 81 73 / 0.1);
-  --ql-selection: rgb(227 169 79 / 0.22);
-  --ql-active-line: rgb(110 118 129 / 0.1);
-  --ql-shadow: 0 8px 24px rgb(1 4 9 / 0.75);
-
-  --syn-keyword: #e3a94f;
-  --syn-type: #7ee787;
-  --syn-function: #d2a8ff;
-  --syn-string: #a5d6ff;
-  --syn-number: #79c0ff;
-  --syn-comment: #8b949e;
-  --syn-identifier: #e6edf3;
-  --syn-quoted: #e6edf3;
-  --syn-variable: #ffa198;
-  --syn-operator: #8b949e;
-  --syn-punctuation: #8b949e;
-}
-
-:root[data-theme='light'] {
   color-scheme: light;
 
-  --ql-bg: #ffffff;
-  --ql-panel: #f6f8fa;
-  --ql-raised: #ffffff;
-  --ql-btn: #f6f8fa;
-  --ql-btn-hover: #eff2f5;
-  --ql-hover: #f3f5f7;
-  --ql-border: #d0d7de;
-  --ql-border-muted: #d8dee4;
-  --ql-border-strong: #bcc4cc;
-  --ql-text: #1f2328;
-  --ql-text-muted: #59636e;
-  --ql-text-faint: #818b98;
-  --ql-accent: #b0710f;
-  --ql-accent-hover: #9a620c;
+  --ql-bg: #f7f6f2;
+  --ql-panel: #f1efea;
+  --ql-raised: #fdfcfa;
+  --ql-btn: #fdfcfa;
+  --ql-btn-hover: #f1efea;
+  --ql-hover: #efede7;
+  --ql-border: #e2dfd7;
+  --ql-border-muted: #ebe8e1;
+  --ql-border-strong: #cfcbc1;
+  --ql-text: #17161c;
+  --ql-text-muted: #5f5d68;
+  --ql-text-faint: #8e8b95;
+  --ql-accent: #6c5ce7;
+  --ql-accent-hover: #5a4ad6;
   --ql-accent-ink: #ffffff;
-  --ql-accent-soft: rgb(176 113 15 / 0.08);
-  --ql-success: #1a7f37;
-  --ql-warning: #9a6700;
-  --ql-danger: #d1242f;
-  --ql-danger-soft: rgb(209 36 47 / 0.06);
-  --ql-selection: rgb(176 113 15 / 0.18);
-  --ql-active-line: rgb(234 238 242 / 0.6);
-  --ql-shadow: 0 8px 24px rgb(140 149 159 / 0.2);
+  --ql-accent-soft: rgb(108 92 231 / 0.1);
+  --ql-ink: #17161c;
+  --ql-ink-hover: #2c2a33;
+  --ql-ink-text: #ffffff;
+  --ql-success: #1f9d55;
+  --ql-warning: #b7791f;
+  --ql-danger: #d6363f;
+  --ql-danger-soft: rgb(214 54 63 / 0.08);
+  --ql-selection: rgb(108 92 231 / 0.2);
+  --ql-active-line: rgb(23 22 28 / 0.04);
+  --ql-shadow: 0 12px 32px -12px rgb(40 32 80 / 0.25);
 
-  --syn-keyword: #a15c00;
-  --syn-type: #116329;
-  --syn-function: #8250df;
-  --syn-string: #0a3069;
-  --syn-number: #0550ae;
-  --syn-comment: #59636e;
-  --syn-identifier: #1f2328;
-  --syn-quoted: #1f2328;
-  --syn-variable: #953800;
-  --syn-operator: #59636e;
-  --syn-punctuation: #59636e;
+  --syn-keyword: #6c5ce7;
+  --syn-type: #0f7b6c;
+  --syn-function: #8a4fd8;
+  --syn-string: #d9822b;
+  --syn-number: #d9822b;
+  --syn-comment: #8e8b95;
+  --syn-identifier: #2b2a31;
+  --syn-quoted: #2b2a31;
+  --syn-variable: #c2385a;
+  --syn-operator: #5f5d68;
+  --syn-punctuation: #5f5d68;
 }
 
-@theme {
-  /* GitHub's own UI stack: native, familiar and zero bytes to download. */
-  --font-sans: -apple-system, BlinkMacSystemFont, 'Segoe UI', 'Noto Sans', Helvetica, Arial, sans-serif;
+:root[data-theme='dark'] {
+  color-scheme: dark;
+
+  --ql-bg: #111015;
+  --ql-panel: #17161c;
+  --ql-raised: #1b1a21;
+  --ql-btn: #1f1e25;
+  --ql-btn-hover: #28262f;
+  --ql-hover: #1e1d24;
+  --ql-border: #2c2a33;
+  --ql-border-muted: #232129;
+  --ql-border-strong: #3b3943;
+  --ql-text: #eceaf1;
+  --ql-text-muted: #9c99a7;
+  --ql-text-faint: #6f6c79;
+  --ql-accent: #9384ff;
+  --ql-accent-hover: #a99dff;
+  --ql-accent-ink: #120f24;
+  --ql-accent-soft: rgb(147 132 255 / 0.14);
+  --ql-ink: #eceaf1;
+  --ql-ink-hover: #ffffff;
+  --ql-ink-text: #17161c;
+  --ql-success: #4ccb7f;
+  --ql-warning: #e3a94f;
+  --ql-danger: #ff6b6b;
+  --ql-danger-soft: rgb(255 107 107 / 0.1);
+  --ql-selection: rgb(147 132 255 / 0.25);
+  --ql-active-line: rgb(255 255 255 / 0.035);
+  --ql-shadow: 0 16px 40px -12px rgb(0 0 0 / 0.7);
+
+  --syn-keyword: #9d8fff;
+  --syn-type: #5fd4bd;
+  --syn-function: #d3b8ff;
+  --syn-string: #f2a65e;
+  --syn-number: #f2a65e;
+  --syn-comment: #77747f;
+  --syn-identifier: #e8e6ef;
+  --syn-quoted: #e8e6ef;
+  --syn-variable: #ff9cb4;
+  --syn-operator: #b3b0bd;
+  --syn-punctuation: #b3b0bd;
+}
+
+/* Code panes are dark in both themes. Everything inside picks up these values. */
+.ql-code {
+  color-scheme: dark;
+
+  --ql-bg: #1c1b21;
+  --ql-panel: #1c1b21;
+  --ql-raised: #25242b;
+  --ql-btn: #25242b;
+  --ql-btn-hover: #2f2d36;
+  --ql-hover: #25242b;
+  --ql-border: #2e2d35;
+  --ql-border-muted: #26252c;
+  --ql-border-strong: #3d3b45;
+  --ql-text: #f1eff6;
+  --ql-text-muted: #a3a0ad;
+  --ql-text-faint: #6c6a75;
+  --ql-accent: #9d8fff;
+  --ql-accent-soft: rgb(157 143 255 / 0.14);
+  --ql-success: #4ccb7f;
+  --ql-warning: #e3a94f;
+  --ql-danger: #ff6b6b;
+  --ql-danger-soft: rgb(255 107 107 / 0.1);
+  --ql-selection: rgb(157 143 255 / 0.28);
+  --ql-active-line: rgb(255 255 255 / 0.035);
+
+  --syn-keyword: #9d8fff;
+  --syn-type: #5fd4bd;
+  --syn-function: #d3b8ff;
+  --syn-string: #f2a65e;
+  --syn-number: #f2a65e;
+  --syn-comment: #77747f;
+  --syn-identifier: #e8e6ef;
+  --syn-quoted: #e8e6ef;
+  --syn-variable: #ff9cb4;
+  --syn-operator: #b3b0bd;
+  --syn-punctuation: #b3b0bd;
+
+  background: var(--ql-bg);
+  color: var(--ql-text);
+}
+
+@theme inline {
+  --font-sans: 'Inter Variable', ui-sans-serif, system-ui, -apple-system, 'Segoe UI', sans-serif;
   --font-mono: 'JetBrains Mono Variable', ui-monospace, 'SFMono-Regular', Menlo, monospace;
 
   --color-bg: var(--ql-bg);
@@ -116,6 +161,9 @@
   --color-warning: var(--ql-warning);
   --color-danger: var(--ql-danger);
   --color-danger-soft: var(--ql-danger-soft);
+  --color-ink: var(--ql-ink);
+  --color-ink-hover: var(--ql-ink-hover);
+  --color-ink-text: var(--ql-ink-text);
 
   --text-2xs: 0.6875rem;
   --text-2xs--line-height: 1rem;
@@ -135,6 +183,7 @@
     font-size: 14px;
     line-height: 1.5;
     -webkit-font-smoothing: antialiased;
+    font-feature-settings: 'cv11', 'ss01';
   }
 
   ::selection {
@@ -329,13 +378,61 @@
   animation-delay: 60ms;
 }
 
-/* Indentation guides: the texture behind the hero is the shape of formatted SQL. */
-.ql-indent-guides {
-  background-image: repeating-linear-gradient(
-    90deg,
-    var(--ql-border) 0 1px,
-    transparent 1px 2.25rem
-  );
-  opacity: 0.55;
-  mask-image: radial-gradient(ellipse 70% 55% at 25% 0%, black 0%, transparent 75%);
+/* Landing: the swoosh around the tilted query draws itself once. */
+@keyframes ql-draw {
+  from {
+    stroke-dashoffset: var(--ql-dash, 900);
+  }
+  to {
+    stroke-dashoffset: 0;
+  }
+}
+.ql-draw {
+  stroke-dasharray: var(--ql-dash, 900);
+  animation: ql-draw 1600ms var(--ease-out) 200ms both;
+}
+
+/* Landing: the messy query card drifts very slightly, like paper on a desk. */
+@keyframes ql-card-in {
+  from {
+    opacity: 0;
+    transform: translateY(18px) rotate(1deg);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0) rotate(4deg);
+  }
+}
+.ql-card-in {
+  animation: ql-card-in 900ms var(--ease-out) 120ms both;
+}
+
+@keyframes ql-twinkle {
+  0%,
+  100% {
+    transform: scale(1) rotate(0deg);
+    opacity: 1;
+  }
+  50% {
+    transform: scale(0.82) rotate(12deg);
+    opacity: 0.7;
+  }
+}
+.ql-twinkle {
+  transform-origin: center;
+  animation: ql-twinkle 3.2s ease-in-out 3;
+}
+
+@keyframes ql-rise {
+  from {
+    opacity: 0;
+    transform: translateY(14px);
+  }
+  to {
+    opacity: 1;
+    transform: none;
+  }
+}
+.ql-rise {
+  animation: ql-rise 700ms var(--ease-out) both;
 }

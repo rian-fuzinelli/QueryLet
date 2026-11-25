@@ -146,25 +146,29 @@ export function App() {
         onRestore={workspace.restore}
         canSwap={output !== '' && output !== input}
         onSwap={workspace.moveOutputToInput}
+        hasOutput={output !== ''}
+        copied={copied}
+        onCopy={() => void handleCopy()}
+        onDownload={handleDownload}
+        canClear={input !== ''}
+        clearArmed={clearArmed}
+        onClear={handleClear}
         isNarrow={isNarrow}
         mobilePane={mobilePane}
         onMobilePaneChange={setMobilePane}
       />
-      <main className="flex min-h-0 flex-1 gap-3 px-3 sm:px-4 md:gap-4">
+      <main className="flex min-h-0 flex-1 gap-1.5 px-3 sm:px-4">
         <InputPanel
           hidden={!showInput}
           editorRef={inputEditorRef}
           value={input}
           onChange={workspace.setInput}
           dialect={workspace.preferences.dialect}
-          onDialectChange={(dialect) => workspace.updatePreferences({ dialect })}
           onLoadExample={(example) => {
             workspace.loadExample(example)
             if (isNarrow) setMobilePane('output')
             showToast(`Loaded “${example.title}”`)
           }}
-          onClear={handleClear}
-          clearArmed={clearArmed}
           shortcuts={editorShortcuts}
           errorLine={workspace.error?.line ?? null}
           statistics={workspace.statistics}
@@ -176,9 +180,6 @@ export function App() {
           status={workspace.status}
           error={workspace.error}
           warning={workspace.warning}
-          copied={copied}
-          onCopy={() => void handleCopy()}
-          onDownload={handleDownload}
           onGoToError={handleGoToError}
           onFormat={() => void handleFormat()}
           shortcuts={editorShortcuts}

@@ -1,12 +1,23 @@
-/** The mark is a query pulled into shape: three clause lines with an indent. */
+import { cn } from '../../lib/cn'
+
+/** A stack of three discs: a database, in the brand violet. */
 export function LogoMark({ className }: { className?: string }) {
   return (
     <svg viewBox="0 0 24 24" className={className} aria-hidden="true">
-      <rect x="0.5" y="0.5" width="23" height="23" rx="6" fill="var(--ql-bg)" stroke="var(--ql-border)" />
-      <rect x="5" y="6.5" width="14" height="2.6" rx="1.3" fill="var(--ql-accent)" />
-      <rect className="ql-logo-line" x="8.5" y="10.7" width="9" height="2.6" rx="1.3" fill="currentColor" opacity="0.6" />
-      <rect className="ql-logo-line" x="8.5" y="14.9" width="6" height="2.6" rx="1.3" fill="currentColor" opacity="0.6" />
+      <ellipse cx="12" cy="5.6" rx="8.5" ry="3.4" fill="var(--ql-accent)" />
+      <path className="ql-logo-line" d="M3.5 9.4v1.6c0 1.9 3.8 3.4 8.5 3.4s8.5-1.5 8.5-3.4V9.4c-1.4 1.6-4.7 2.6-8.5 2.6S4.9 11 3.5 9.4Z" fill="var(--ql-accent)" opacity="0.8" />
+      <path className="ql-logo-line" d="M3.5 14.6v1.9c0 1.9 3.8 3.4 8.5 3.4s8.5-1.5 8.5-3.4v-1.9c-1.4 1.6-4.7 2.6-8.5 2.6s-7.1-1-8.5-2.6Z" fill="var(--ql-accent)" opacity="0.6" />
     </svg>
+  )
+}
+
+/** Mark plus the "QueryLet" wordmark. */
+export function Wordmark({ className, size = 'md' }: { className?: string; size?: 'sm' | 'md' }) {
+  return (
+    <span className={cn('inline-flex items-center', size === 'md' ? 'gap-2.5' : 'gap-2', className)}>
+      <LogoMark className={size === 'md' ? 'size-8' : 'size-6'} />
+      <span className={cn('font-bold tracking-[-0.03em] text-fg', size === 'md' ? 'text-[22px]' : 'text-[17px]')}>QueryLet</span>
+    </span>
   )
 }
 

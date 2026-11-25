@@ -4,8 +4,8 @@ import { readStorage, STORAGE_KEYS, writeStorage } from '../lib/storage'
 export type Theme = 'dark' | 'light'
 
 function initialTheme(): Theme {
-  // Dark first: light is only used when the user chose it.
-  return readStorage(STORAGE_KEYS.theme) === 'light' ? 'light' : 'dark'
+  // Light (warm paper) first: dark is used when the user chose it.
+  return readStorage(STORAGE_KEYS.theme) === 'dark' ? 'dark' : 'light'
 }
 
 export function useTheme() {

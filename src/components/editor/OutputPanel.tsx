@@ -1,4 +1,4 @@
-import { Check, CircleAlert, CircleCheck, CircleDot, CircleX, Copy, Download, FileCode2, LoaderCircle, TriangleAlert } from 'lucide-react'
+import { CircleAlert, CircleCheck, CircleDot, CircleX, FileCode2, LoaderCircle, TriangleAlert } from 'lucide-react'
 import type { KeyBinding } from '@codemirror/view'
 import { useEffect, useRef, useState, type ReactNode } from 'react'
 import type { DialectId } from '../../features/sql-formatter/dialects'
@@ -6,7 +6,7 @@ import type { FormatError } from '../../features/sql-formatter/format'
 import type { FormatStatus } from '../../hooks/useWorkspace'
 import { cn } from '../../lib/cn'
 import { MOD_KEY } from '../../lib/platform'
-import { Button, IconButton } from '../ui/Button'
+import { Button } from '../ui/Button'
 import { Kbd } from '../ui/Kbd'
 import { PanelHeader } from './PanelHeader'
 import { SqlEditor } from './SqlEditor'
@@ -17,9 +17,6 @@ interface OutputPanelProps {
   status: FormatStatus
   error: FormatError | null
   warning: string | null
-  copied: boolean
-  onCopy: () => void
-  onDownload: () => void
   onGoToError: (line: number, column?: number) => void
   onFormat: () => void
   shortcuts: KeyBinding[]
@@ -31,7 +28,7 @@ const STATUS: Record<FormatStatus, { label: string; icon: ReactNode }> = {
   empty: { label: 'Waiting for input', icon: <CircleDot className="text-faint" /> },
   unformatted: { label: 'Not formatted yet', icon: <CircleDot className="text-faint" /> },
   formatting: { label: 'Formatting', icon: <LoaderCircle className="animate-spin text-warning" /> },
-  formatted: { label: 'Formatted', icon: <CircleCheck className="text-success" /> },
+  formatted: { label: 'Formatted!', icon: <CircleCheck className="fill-success text-[var(--ql-bg)]" /> },
   review: { label: 'Needs review', icon: <TriangleAlert className="text-warning" /> },
   stale: { label: 'Out of date', icon: <CircleDot className="text-warning" /> },
   error: { label: 'Could not format', icon: <CircleX className="text-danger" /> },
@@ -55,17 +52,16 @@ export function OutputPanel(props: OutputPanelProps) {
     <section
       aria-labelledby="output-title"
       className={cn(
-        'flex min-h-0 min-w-0 flex-1 flex-col overflow-hidden rounded-md border border-line bg-bg',
+        'ql-code flex min-h-0 min-w-0 flex-1 flex-col overflow-hidden rounded-xl',
         props.hidden && 'hidden',
       )}
     >
       <PanelHeader
-        title="Output"
-        filename="formatted.sql"
+        title="Formatted SQL"
         id="output-title"
         meta={hasOutput && !showError ? `${lines} ${lines === 1 ? 'line' : 'lines'}` : undefined}
       >
-        <span role="status" className="mr-1 inline-flex items-center gap-1.5 text-xs text-muted [&_svg]:size-3.5">
+        <span role="status" className={cn('mr-3 inline-flex items-center gap-1.5 text-sm [&_svg]:size-4', props.status === 'formatted' ? 'text-success' : 'text-muted')}>
           <span key={props.status} className="ql-pop inline-flex">
             {status.icon}
           </span>
@@ -77,26 +73,6 @@ export function OutputPanel(props: OutputPanelProps) {
             <span className="hidden sm:inline">{status.label}</span>
           )}
         </span>
-        <div className="flex items-center" role="group" aria-label="Output actions">
-          <IconButton
-            variant="default"
-            className="rounded-r-none"
-            label={props.copied ? 'Copied' : 'Copy formatted SQL'}
-            hint={props.copied ? undefined : `${MOD_KEY} ⇧ C`}
-            icon={props.copied ? <Check className="ql-pop text-success" /> : <Copy />}
-            onClick={props.onCopy}
-            disabled={!hasOutput}
-          />
-          <IconButton
-            variant="default"
-            className="-ml-px rounded-l-none"
-            label="Download as .sql"
-            icon={<Download />}
-            onClick={props.onDownload}
-            disabled={!hasOutput}
-            tooltipAlign="end"
-          />
-        </div>
       </PanelHeader>
 
       {props.warning && hasOutput && props.status !== 'stale' && (
@@ -147,7 +123,7 @@ function EmptyState({ status, onFormat }: { status: FormatStatus; onFormat: () =
             </Button>
           ) : (
             <p className="max-w-[36ch] text-sm text-muted">
-              Paste a query into <span className="font-mono text-[13px] text-fg">query.sql</span>, or pick one from Samples.
+              Paste a query into Your SQL, or pick one from Samples.
             </p>
           )}
         </>
