@@ -150,6 +150,13 @@
     cursor: pointer;
   }
 
+  /* Code must show what is typed: no >= or != ligatures. */
+  code,
+  pre,
+  kbd {
+    font-variant-ligatures: none;
+  }
+
   button:disabled {
     cursor: default;
   }

@@ -6,3 +6,7 @@ export const REPOSITORY_URL = `https://github.com/${REPOSITORY_OWNER}/${REPOSITO
 export const ISSUES_URL = `${REPOSITORY_URL}/issues`
 export const LICENSE_URL = `${REPOSITORY_URL}/blob/main/LICENSE`
 export const VERSION = packageJson.version
+
+/** Relative links so the site works from any base path (e.g. GitHub Pages). */
+export const APP_PATH = './app/'
+export const HOME_PATH = '../'

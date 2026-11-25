@@ -15,7 +15,9 @@ There is no account, no backend and no tracking. Formatting runs entirely in you
 ![Querylet in dark mode, formatting a PostgreSQL CTE](docs/screenshots/workspace-dark.png)
 
 <details>
-<summary>Light theme and mobile</summary>
+<summary>Project page, light theme and mobile</summary>
+
+![The Querylet project page](docs/screenshots/project-page.png)
 
 ![Querylet in light mode, formatting a T-SQL script with GO batches](docs/screenshots/workspace-light.png)
 
@@ -24,6 +26,8 @@ There is no account, no backend and no tracking. Formatting runs entirely in you
 </details>
 
 ## Features
+
+The site has two pages: a short project page at `/` that explains what Querylet does, and the formatter itself at `/app/`.
 
 - **A real SQL editor.** [CodeMirror 6](https://codemirror.net/) with dialect-aware syntax highlighting, line numbers, bracket matching, undo history and automatic indentation. Keywords, strings, numbers, comments, functions, data types and identifiers are visually distinct.
 - **Dialect-aware formatting** powered by [sql-formatter](https://github.com/sql-formatter-org/sql-formatter): SELECT, JOIN, WHERE, GROUP BY, HAVING, ORDER BY, INSERT, UPDATE, DELETE, WITH (CTEs), CASE, subqueries and scripts with multiple statements.
@@ -83,7 +87,7 @@ npm install
 npm run dev
 ```
 
-Then open the URL that Vite prints (usually http://localhost:5173).
+Then open the URL that Vite prints (usually http://localhost:5173). The formatter is at `/app/`.
 
 To build a static site you can host anywhere:
 
@@ -108,7 +112,8 @@ npm run preview   # serves the production build locally
 
 ```
 src/
-  app/                    App shell: wires state, shortcuts and layout together
+  app/                    Formatter shell: wires state, shortcuts and layout together
+  landing/                Project page (served at /)
   components/
     editor/               CodeMirror wrapper, input and output panels, samples menu
     layout/               Header, footer and logo
@@ -124,6 +129,8 @@ src/
   lib/                    Framework-free helpers: SQL scanner, storage, clipboard, download
   styles/                 Tailwind entry point and design tokens
 tests/                    Vitest suites and fixtures
+index.html                Project page entry
+app/index.html            Formatter entry
 ```
 
 Formatting logic never imports React, and components never call sql-formatter directly. All dialect-specific behaviour is declared in [`src/features/sql-formatter/dialects.ts`](src/features/sql-formatter/dialects.ts), and every formatting option is derived from one place, [`preferences.ts`](src/features/sql-formatter/preferences.ts).
