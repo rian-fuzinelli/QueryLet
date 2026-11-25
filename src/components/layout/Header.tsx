@@ -1,39 +1,54 @@
-import { Moon, Sun } from 'lucide-react'
-import { REPOSITORY_URL } from '../../config'
+import { Moon, Star, Sun } from 'lucide-react'
+import { REPOSITORY_NAME, REPOSITORY_OWNER, REPOSITORY_URL, VERSION } from '../../config'
 import type { Theme } from '../../hooks/useTheme'
 import { IconButton } from '../ui/Button'
-import { Tooltip } from '../ui/Tooltip'
-import { GitHubMark, LogoMark } from './Logo'
+import { BUTTON_VARIANTS } from '../ui/buttonVariants'
+import { Label } from '../ui/Label'
+import { LogoMark } from './Logo'
 
 interface HeaderProps {
   theme: Theme
   onToggleTheme: () => void
 }
 
+/** Reads like the top of a repository page: owner / name, version, star. */
 export function Header({ theme, onToggleTheme }: HeaderProps) {
   return (
-    <header className="flex h-11 shrink-0 items-center gap-3 border-b border-line px-3 sm:px-4">
+    <header className="flex h-14 shrink-0 items-center gap-3 border-b border-line bg-panel px-3 sm:px-4">
+      <LogoMark className="size-6 shrink-0 text-fg" />
       <div className="flex min-w-0 items-center gap-2">
-        <LogoMark className="size-[18px] text-fg" />
-        <h1 className="text-[15px] font-semibold tracking-[-0.015em] text-fg">querylet</h1>
-        <p className="ml-2 hidden truncate border-l border-line pl-3 text-[13px] text-muted sm:block">
-          Make SQL readable.
-          <span className="hidden text-faint md:inline"> Formatting runs in your browser; nothing is sent anywhere.</span>
-        </p>
-      </div>
-      <div className="ml-auto flex items-center gap-1">
-        <Tooltip label="Source on GitHub" align="end">
+        <h1 className="flex min-w-0 items-baseline gap-1 text-base">
           <a
-            href={REPOSITORY_URL}
+            href={`https://github.com/${REPOSITORY_OWNER}`}
             target="_blank"
             rel="noreferrer"
-            aria-label="Querylet on GitHub"
-            className="inline-flex size-7 items-center justify-center rounded-md text-muted transition-colors duration-100 hover:bg-hover hover:text-fg"
+            className="hidden truncate text-muted hover:text-fg hover:underline sm:inline"
           >
-            <GitHubMark className="size-[15px]" />
+            {REPOSITORY_OWNER}
           </a>
-        </Tooltip>
+          <span className="hidden text-faint sm:inline" aria-hidden="true">
+            /
+          </span>
+          <span className="font-mono text-[15px] font-semibold tracking-tight text-fg">{REPOSITORY_NAME}</span>
+        </h1>
+        <Label>v{VERSION}</Label>
+      </div>
+      <p className="hidden min-w-0 truncate text-sm text-muted lg:block">
+        Make SQL readable. Formats T-SQL and PostgreSQL right in your browser.
+      </p>
+
+      <div className="ml-auto flex items-center gap-2">
+        <a
+          href={REPOSITORY_URL}
+          target="_blank"
+          rel="noreferrer"
+          className={`hidden h-7 items-center gap-1.5 rounded-md px-2.5 text-xs sm:inline-flex ${BUTTON_VARIANTS.default}`}
+        >
+          <Star className="size-3.5 text-muted" aria-hidden="true" />
+          Star on GitHub
+        </a>
         <IconButton
+          variant="default"
           label={theme === 'dark' ? 'Switch to light theme' : 'Switch to dark theme'}
           icon={theme === 'dark' ? <Sun /> : <Moon />}
           onClick={onToggleTheme}

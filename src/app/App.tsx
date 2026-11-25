@@ -4,7 +4,7 @@ import { InputPanel } from '../components/editor/InputPanel'
 import { OutputPanel } from '../components/editor/OutputPanel'
 import type { SqlEditorHandle } from '../components/editor/SqlEditor'
 import { Header } from '../components/layout/Header'
-import { StatusBar } from '../components/layout/StatusBar'
+import { Footer } from '../components/layout/Footer'
 import { Toolbar, type MobilePane } from '../components/toolbar/Toolbar'
 import { Toast } from '../components/ui/Toast'
 import { useToast } from '../hooks/useToast'
@@ -150,7 +150,7 @@ export function App() {
         mobilePane={mobilePane}
         onMobilePaneChange={setMobilePane}
       />
-      <main className="flex min-h-0 flex-1 md:divide-x md:divide-line">
+      <main className="flex min-h-0 flex-1 gap-3 px-3 sm:px-4 md:gap-4">
         <InputPanel
           hidden={!showInput}
           editorRef={inputEditorRef}
@@ -167,6 +167,7 @@ export function App() {
           clearArmed={clearArmed}
           shortcuts={editorShortcuts}
           errorLine={workspace.error?.line ?? null}
+          statistics={workspace.statistics}
         />
         <OutputPanel
           hidden={!showOutput}
@@ -183,7 +184,7 @@ export function App() {
           shortcuts={editorShortcuts}
         />
       </main>
-      <StatusBar dialect={workspace.preferences.dialect} statistics={workspace.statistics} status={workspace.status} />
+      <Footer />
       <Toast message={toast} />
     </div>
   )

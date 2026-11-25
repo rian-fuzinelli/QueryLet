@@ -3,6 +3,7 @@ import type { KeyBinding } from '@codemirror/view'
 import type { Ref } from 'react'
 import { DIALECT_IDS, DIALECTS, type DialectId } from '../../features/sql-formatter/dialects'
 import type { QueryExample } from '../../features/query-examples/examples'
+import type { QueryStatistics } from '../../features/query-statistics/statistics'
 import { MOD_KEY } from '../../lib/platform'
 import { cn } from '../../lib/cn'
 import { IconButton } from '../ui/Button'
@@ -22,6 +23,7 @@ interface InputPanelProps {
   shortcuts: KeyBinding[]
   errorLine: number | null
   editorRef: Ref<SqlEditorHandle>
+  statistics: QueryStatistics
   hidden?: boolean
 }
 
@@ -35,16 +37,18 @@ export function InputPanel(props: InputPanelProps) {
   return (
     <section
       aria-labelledby="input-title"
-      className={cn('flex min-h-0 min-w-0 flex-1 flex-col', props.hidden && 'hidden')}
+      className={cn(
+        'flex min-h-0 min-w-0 flex-1 flex-col overflow-hidden rounded-md border border-line bg-bg',
+        props.hidden && 'hidden',
+      )}
     >
-      <PanelHeader title="Input" id="input-title">
+      <PanelHeader title="Input" filename="query.sql" id="input-title" meta={describeStatistics(props.statistics)}>
         <SegmentedControl
           label="SQL dialect"
           options={DIALECT_OPTIONS}
           value={props.dialect}
           onChange={props.onDialectChange}
         />
-        <span className="mx-1 h-4 w-px bg-line" aria-hidden="true" />
         <SampleMenu onSelect={props.onLoadExample} />
         <IconButton
           label={props.clearArmed ? 'Press again to clear' : 'Clear input'}
@@ -54,6 +58,7 @@ export function InputPanel(props: InputPanelProps) {
           disabled={props.value === ''}
           tooltipAlign="end"
           className={props.clearArmed ? 'bg-danger-soft text-danger hover:bg-danger-soft hover:text-danger' : undefined}
+          variant="invisible"
         />
       </PanelHeader>
       <div className="min-h-0 flex-1">
@@ -71,4 +76,16 @@ export function InputPanel(props: InputPanelProps) {
       </div>
     </section>
   )
+}
+
+const count = new Intl.NumberFormat('en-US')
+
+function plural(n: number, word: string) {
+  return `${count.format(n)} ${word}${n === 1 ? '' : 's'}`
+}
+
+/** "24 lines · 612 chars · 2 statements", like GitHub's file header. */
+function describeStatistics(stats: QueryStatistics): string {
+  if (stats.characters === 0) return 'empty'
+  return `${plural(stats.lines, 'line')} · ${plural(stats.characters, 'char')} · ${plural(stats.statements, 'statement')}`
 }

@@ -29,7 +29,7 @@ export function Toolbar(props: ToolbarProps) {
     <div
       role="toolbar"
       aria-label="Query actions"
-      className="flex h-12 shrink-0 items-center gap-2 border-b border-line px-3 sm:px-4"
+      className="flex h-14 shrink-0 items-center gap-2 px-3 sm:px-4"
     >
       <Button
         variant="primary"
@@ -53,7 +53,7 @@ export function Toolbar(props: ToolbarProps) {
         compact={props.isNarrow}
       />
 
-      <div className="ml-auto flex items-center gap-1">
+      <div className="ml-auto flex items-center gap-2">
         {props.isNarrow ? (
           <SegmentedControl
             label="Visible panel"
@@ -67,12 +67,14 @@ export function Toolbar(props: ToolbarProps) {
         ) : (
           <>
             <IconButton
+              variant="default"
               label="Restore previous input"
               icon={<Undo2 />}
               onClick={props.onRestore}
               disabled={!props.canRestore}
             />
             <IconButton
+              variant="default"
               label="Use output as input"
               icon={<ArrowLeftRight />}
               onClick={props.onSwap}

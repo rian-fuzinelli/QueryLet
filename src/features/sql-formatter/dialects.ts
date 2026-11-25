@@ -6,7 +6,7 @@ export type DialectId = 'tsql' | 'postgresql'
 
 export interface DialectDefinition {
   id: DialectId
-  /** Full name, used in selectors and the status bar. */
+  /** Full name, used in tooltips and the samples menu. */
   label: string
   /** Compact name for tight toolbars. */
   shortLabel: string

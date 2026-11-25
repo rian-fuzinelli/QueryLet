@@ -37,7 +37,7 @@ There is no account, no backend and no tracking. Formatting runs entirely in you
   - AND / OR placement: start or end of line
   - Whether keyword case also applies to data types
 - **Actions:** format, copy, download as `.sql`, clear (with a second-press confirmation), restore the previous input, and use the output as the new input.
-- **Statistics** in the status bar: lines, characters, an approximate statement count and the formatting status.
+- **Statistics** in the file header: lines, characters and an approximate statement count, plus a check-style formatting status on the output.
 - **Sample queries** covering joins, CTEs, aggregation, INSERT, UPDATE and dialect-specific syntax.
 - **Your draft is kept** in local storage, so a reload or a closed tab does not lose work.
 - Dark and light themes, keyboard shortcuts, and a single-panel layout with an Input / Output switch on small screens.
@@ -111,7 +111,7 @@ src/
   app/                    App shell: wires state, shortcuts and layout together
   components/
     editor/               CodeMirror wrapper, input and output panels, samples menu
-    layout/               Header, logo and status bar
+    layout/               Header, footer and logo
     settings/             Formatting preferences popover
     toolbar/              Primary actions
     ui/                   Small primitives: buttons, tooltip, segmented control, toast
@@ -136,7 +136,7 @@ Formatting logic never imports React, and components never call sql-formatter di
 - [CodeMirror 6](https://codemirror.net/) with [`@codemirror/lang-sql`](https://github.com/codemirror/lang-sql)
 - [sql-formatter](https://github.com/sql-formatter-org/sql-formatter)
 - [Lucide](https://lucide.dev/) icons
-- [Inter](https://rsms.me/inter/) and [JetBrains Mono](https://www.jetbrains.com/lp/mono/), self-hosted through Fontsource so the app makes no third-party requests
+- GitHub's native system font stack for the interface, and [JetBrains Mono](https://www.jetbrains.com/lp/mono/) for code, self-hosted through Fontsource so the app makes no third-party requests
 - [Vitest](https://vitest.dev/) and Testing Library, [oxlint](https://oxc.rs/docs/guide/usage/linter)
 
 CodeMirror was chosen over Monaco because it gives a complete editing experience at a fraction of the bundle size, works well on mobile, and is straightforward to theme.

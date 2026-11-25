@@ -57,15 +57,15 @@ export function PreferencesPopover({ preferences, onChange, compact = false }: P
         aria-label={compact ? 'Formatting preferences' : undefined}
         onClick={() => setOpen((o) => !o)}
         className={cn(
-          'inline-flex h-8 items-center gap-2 rounded-md border border-line px-2.5 text-[13px] text-fg transition-colors duration-100 hover:border-line-strong hover:bg-hover',
-          open && 'border-line-strong bg-hover',
+          'inline-flex h-8 items-center gap-2 rounded-md border border-line bg-btn px-2.5 text-sm font-medium text-fg transition-colors duration-100 hover:border-line-strong hover:bg-btn-hover',
+          open && 'border-line-strong bg-btn-hover',
         )}
       >
         <SlidersHorizontal className="size-[14px] text-muted" aria-hidden="true" />
         {!compact && (
           <>
             <span>Preferences</span>
-            <span className="hidden text-muted lg:inline">{summary}</span>
+            <span className="hidden font-normal text-muted lg:inline">{summary}</span>
             <ChevronDown className={cn('size-3.5 text-muted transition-transform duration-150', open && 'rotate-180')} aria-hidden="true" />
           </>
         )}
@@ -76,7 +76,7 @@ export function PreferencesPopover({ preferences, onChange, compact = false }: P
           id={panelId}
           role="dialog"
           aria-label="Formatting preferences"
-          className="fixed inset-x-3 top-[96px] z-40 rounded-lg sm:absolute sm:inset-x-auto sm:left-0 sm:top-full sm:mt-1.5 sm:w-[300px] border border-line-strong bg-raised p-1 shadow-[0_12px_32px_rgb(0_0_0/0.35)]"
+          className="fixed inset-x-3 top-[96px] z-40 rounded-lg sm:absolute sm:inset-x-auto sm:left-0 sm:top-full sm:mt-1.5 sm:w-[300px] border border-line bg-raised p-1 shadow-[var(--ql-shadow)]"
         >
           <Row label="Keyword case">
             <SegmentedControl
@@ -111,7 +111,7 @@ export function PreferencesPopover({ preferences, onChange, compact = false }: P
             />
           </Row>
           <label className="flex cursor-pointer items-center justify-between gap-3 rounded-md px-2.5 py-2 hover:bg-hover">
-            <span className="text-[13px] text-fg">Apply keyword case to data types</span>
+            <span className="text-sm text-fg">Apply keyword case to data types</span>
             <input
               type="checkbox"
               checked={preferences.caseDataTypes}

@@ -9,7 +9,7 @@ export function Toast({ message }: { message: ToastState | null }) {
         <div
           key={message.id}
           className={cn(
-            'rounded-md border border-line-strong bg-raised px-3 py-1.5 text-[13px] text-fg shadow-[0_8px_24px_rgb(0_0_0/0.3)]',
+            'rounded-md border border-line bg-raised px-3 py-1.5 text-sm text-fg shadow-[var(--ql-shadow)]',
             'animate-[toast-in_140ms_ease-out]',
           )}
         >

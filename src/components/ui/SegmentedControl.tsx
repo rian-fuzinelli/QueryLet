@@ -49,7 +49,7 @@ export function SegmentedControl<T extends string>({
         role="radiogroup"
         aria-labelledby={id}
         onKeyDown={onKeyDown}
-        className="inline-flex h-7 items-center rounded-md border border-line bg-bg p-0.5"
+        className="inline-flex h-7 items-center rounded-md border border-line bg-btn p-0.5"
       >
         {options.map((option) => {
           const selected = option.value === value
@@ -65,7 +65,7 @@ export function SegmentedControl<T extends string>({
               onClick={() => onChange(option.value)}
               className={cn(
                 'h-full rounded-[4px] px-2 text-xs font-medium transition-colors duration-100',
-                selected ? 'bg-raised text-fg shadow-[0_0_0_1px_var(--ql-border-strong)]' : 'text-muted hover:text-fg',
+                selected ? 'bg-bg text-fg font-semibold shadow-[0_0_0_1px_var(--ql-border-strong)]' : 'text-muted hover:text-fg',
               )}
             >
               {option.label}

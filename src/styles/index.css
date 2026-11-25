@@ -3,9 +3,10 @@
 /*
  * Querylet visual system
  *
- * Neutral charcoal surfaces, hairline borders, one warm amber accent that is
- * reserved for the primary action, focus and the brand mark. Syntax colours
- * are tuned for long reading sessions rather than contrast for its own sake.
+ * Built on the conventions developers already know from GitHub: canvas and
+ * "subtle" surfaces, 6px radii, bordered buttons, file-viewer boxes and
+ * check-style status icons. Querylet's own voice is a single amber accent,
+ * used for the primary action, the brand mark, focus and SQL keywords.
  */
 
 @custom-variant light (&:where([data-theme='light'], [data-theme='light'] *));
@@ -13,83 +14,95 @@
 :root {
   color-scheme: dark;
 
-  --ql-bg: #17181a;
-  --ql-panel: #1b1c1f;
-  --ql-raised: #232428;
-  --ql-hover: #2a2c30;
-  --ql-border: #2c2e32;
-  --ql-border-strong: #3a3d42;
-  --ql-text: #e6e6e3;
-  --ql-text-muted: #94969b;
-  --ql-text-faint: #65686e;
+  --ql-bg: #0d1117;
+  --ql-panel: #161b22;
+  --ql-raised: #161b22;
+  --ql-btn: #21262d;
+  --ql-btn-hover: #292e36;
+  --ql-hover: #1c2129;
+  --ql-border: #30363d;
+  --ql-border-muted: #21262d;
+  --ql-border-strong: #3d444d;
+  --ql-text: #e6edf3;
+  --ql-text-muted: #8b949e;
+  --ql-text-faint: #6e7681;
   --ql-accent: #e3a94f;
   --ql-accent-hover: #ecb865;
   --ql-accent-ink: #1d1406;
-  --ql-accent-soft: rgb(227 169 79 / 0.14);
-  --ql-success: #8cc792;
-  --ql-warning: #e3c063;
-  --ql-danger: #ef8a80;
-  --ql-danger-soft: rgb(239 138 128 / 0.1);
-  --ql-selection: rgb(227 169 79 / 0.2);
-  --ql-active-line: rgb(255 255 255 / 0.025);
+  --ql-accent-soft: rgb(227 169 79 / 0.12);
+  --ql-success: #3fb950;
+  --ql-warning: #d29922;
+  --ql-danger: #f85149;
+  --ql-danger-soft: rgb(248 81 73 / 0.1);
+  --ql-selection: rgb(227 169 79 / 0.22);
+  --ql-active-line: rgb(110 118 129 / 0.1);
+  --ql-shadow: 0 8px 24px rgb(1 4 9 / 0.75);
 
   --syn-keyword: #e3a94f;
-  --syn-type: #82c4bc;
-  --syn-function: #8eb9e3;
-  --syn-string: #a9cf8e;
-  --syn-number: #e8977a;
-  --syn-comment: #6c7078;
-  --syn-identifier: #e6e6e3;
-  --syn-quoted: #d7c6a1;
-  --syn-variable: #d0a4d9;
-  --syn-operator: #a8abb1;
-  --syn-punctuation: #7d8087;
+  --syn-type: #7ee787;
+  --syn-function: #d2a8ff;
+  --syn-string: #a5d6ff;
+  --syn-number: #79c0ff;
+  --syn-comment: #8b949e;
+  --syn-identifier: #e6edf3;
+  --syn-quoted: #e6edf3;
+  --syn-variable: #ffa198;
+  --syn-operator: #8b949e;
+  --syn-punctuation: #8b949e;
 }
 
 :root[data-theme='light'] {
   color-scheme: light;
 
-  --ql-bg: #f4f4f2;
-  --ql-panel: #fbfbfa;
+  --ql-bg: #ffffff;
+  --ql-panel: #f6f8fa;
   --ql-raised: #ffffff;
-  --ql-hover: #ececea;
-  --ql-border: #e0e0dc;
-  --ql-border-strong: #cdcdc8;
-  --ql-text: #1c1d1f;
-  --ql-text-muted: #5d6066;
-  --ql-text-faint: #8d9096;
+  --ql-btn: #f6f8fa;
+  --ql-btn-hover: #eff2f5;
+  --ql-hover: #f3f5f7;
+  --ql-border: #d0d7de;
+  --ql-border-muted: #d8dee4;
+  --ql-border-strong: #bcc4cc;
+  --ql-text: #1f2328;
+  --ql-text-muted: #59636e;
+  --ql-text-faint: #818b98;
   --ql-accent: #b0710f;
   --ql-accent-hover: #9a620c;
   --ql-accent-ink: #ffffff;
-  --ql-accent-soft: rgb(176 113 15 / 0.1);
-  --ql-success: #2f7d3a;
-  --ql-warning: #8a6a00;
-  --ql-danger: #b83a2e;
-  --ql-danger-soft: rgb(184 58 46 / 0.07);
+  --ql-accent-soft: rgb(176 113 15 / 0.08);
+  --ql-success: #1a7f37;
+  --ql-warning: #9a6700;
+  --ql-danger: #d1242f;
+  --ql-danger-soft: rgb(209 36 47 / 0.06);
   --ql-selection: rgb(176 113 15 / 0.18);
-  --ql-active-line: rgb(0 0 0 / 0.025);
+  --ql-active-line: rgb(234 238 242 / 0.6);
+  --ql-shadow: 0 8px 24px rgb(140 149 159 / 0.2);
 
   --syn-keyword: #a15c00;
-  --syn-type: #17756b;
-  --syn-function: #2b5f9e;
-  --syn-string: #4c7a1f;
-  --syn-number: #b4462a;
-  --syn-comment: #8a8d93;
-  --syn-identifier: #1c1d1f;
-  --syn-quoted: #7a5a1c;
-  --syn-variable: #8a3f98;
-  --syn-operator: #5d6066;
-  --syn-punctuation: #8d9096;
+  --syn-type: #116329;
+  --syn-function: #8250df;
+  --syn-string: #0a3069;
+  --syn-number: #0550ae;
+  --syn-comment: #59636e;
+  --syn-identifier: #1f2328;
+  --syn-quoted: #1f2328;
+  --syn-variable: #953800;
+  --syn-operator: #59636e;
+  --syn-punctuation: #59636e;
 }
 
 @theme {
-  --font-sans: 'Inter Variable', ui-sans-serif, system-ui, sans-serif;
+  /* GitHub's own UI stack: native, familiar and zero bytes to download. */
+  --font-sans: -apple-system, BlinkMacSystemFont, 'Segoe UI', 'Noto Sans', Helvetica, Arial, sans-serif;
   --font-mono: 'JetBrains Mono Variable', ui-monospace, 'SFMono-Regular', Menlo, monospace;
 
   --color-bg: var(--ql-bg);
   --color-panel: var(--ql-panel);
   --color-raised: var(--ql-raised);
   --color-hover: var(--ql-hover);
+  --color-btn: var(--ql-btn);
+  --color-btn-hover: var(--ql-btn-hover);
+  --color-line-muted: var(--ql-border-muted);
   --color-line: var(--ql-border);
   --color-line-strong: var(--ql-border-strong);
   --color-fg: var(--ql-text);
@@ -119,10 +132,9 @@
     background: var(--ql-bg);
     color: var(--ql-text);
     font-family: var(--font-sans);
-    font-size: 13px;
-    line-height: 1.45;
+    font-size: 14px;
+    line-height: 1.5;
     -webkit-font-smoothing: antialiased;
-    font-feature-settings: 'cv11', 'ss01';
   }
 
   ::selection {

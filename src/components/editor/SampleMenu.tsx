@@ -48,13 +48,13 @@ export function SampleMenu({ onSelect }: SampleMenuProps) {
         aria-controls={menuId}
         onClick={() => setOpen((o) => !o)}
         className={cn(
-          'inline-flex h-7 items-center gap-1.5 rounded-md px-2 text-xs font-medium text-muted transition-colors duration-100 hover:bg-hover hover:text-fg',
-          open && 'bg-hover text-fg',
+          'inline-flex h-7 items-center gap-1.5 rounded-md border border-line bg-btn px-2 text-xs font-medium text-fg transition-colors duration-100 hover:border-line-strong hover:bg-btn-hover',
+          open && 'border-line-strong bg-btn-hover',
         )}
       >
-        <BookOpen className="size-[14px]" aria-hidden="true" />
+        <BookOpen className="size-3.5 text-muted" aria-hidden="true" />
         Samples
-        <ChevronDown className="size-3" aria-hidden="true" />
+        <ChevronDown className="size-3 text-muted" aria-hidden="true" />
       </button>
       {open && (
         <div
@@ -62,7 +62,7 @@ export function SampleMenu({ onSelect }: SampleMenuProps) {
           role="menu"
           aria-label="Sample queries"
           onKeyDown={onMenuKeyDown}
-          className="absolute right-0 top-full z-40 mt-1.5 w-[280px] max-w-[calc(100vw-24px)] rounded-lg border border-line-strong bg-raised p-1 shadow-[0_12px_32px_rgb(0_0_0/0.35)]"
+          className="absolute right-0 top-full z-40 mt-1.5 w-[280px] max-w-[calc(100vw-24px)] rounded-lg border border-line bg-raised p-1 shadow-[var(--ql-shadow)]"
         >
           {QUERY_EXAMPLES.map((example, index) => (
             <button
@@ -77,7 +77,7 @@ export function SampleMenu({ onSelect }: SampleMenuProps) {
                 onSelect(example)
                 setOpen(false)
               }}
-              className="flex w-full items-center justify-between gap-3 rounded-md px-2.5 py-1.5 text-left text-[13px] text-fg outline-none hover:bg-hover focus-visible:bg-hover focus-visible:outline-none"
+              className="flex w-full items-center justify-between gap-3 rounded-md px-2.5 py-1.5 text-left text-sm text-fg outline-none hover:bg-btn-hover focus-visible:bg-btn-hover focus-visible:outline-none"
             >
               <span className="truncate">{example.title}</span>
               <span className="shrink-0 text-xs text-faint">{DIALECTS[example.dialect].shortLabel}</span>

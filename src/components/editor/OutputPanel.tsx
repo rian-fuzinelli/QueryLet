@@ -1,5 +1,6 @@
-import { Check, CircleAlert, Copy, Download, TriangleAlert } from 'lucide-react'
+import { Check, CircleAlert, CircleCheck, CircleDot, CircleX, Copy, Download, FileCode2, LoaderCircle, TriangleAlert } from 'lucide-react'
 import type { KeyBinding } from '@codemirror/view'
+import type { ReactNode } from 'react'
 import type { DialectId } from '../../features/sql-formatter/dialects'
 import type { FormatError } from '../../features/sql-formatter/format'
 import type { FormatStatus } from '../../hooks/useWorkspace'
@@ -25,43 +26,71 @@ interface OutputPanelProps {
   hidden?: boolean
 }
 
+/** Status shown like a CI check next to the file name. */
+const STATUS: Record<FormatStatus, { label: string; icon: ReactNode }> = {
+  empty: { label: 'Waiting for input', icon: <CircleDot className="text-faint" /> },
+  unformatted: { label: 'Not formatted yet', icon: <CircleDot className="text-faint" /> },
+  formatting: { label: 'Formatting', icon: <LoaderCircle className="animate-spin text-warning" /> },
+  formatted: { label: 'Formatted', icon: <CircleCheck className="text-success" /> },
+  review: { label: 'Needs review', icon: <TriangleAlert className="text-warning" /> },
+  stale: { label: 'Out of date', icon: <CircleDot className="text-warning" /> },
+  error: { label: 'Could not format', icon: <CircleX className="text-danger" /> },
+}
+
 export function OutputPanel(props: OutputPanelProps) {
   const hasOutput = props.value !== ''
   const showError = props.status === 'error' && props.error !== null
+  const lines = hasOutput ? props.value.split('\n').length : 0
+  const status = STATUS[props.status]
 
   return (
     <section
       aria-labelledby="output-title"
-      className={cn('flex min-h-0 min-w-0 flex-1 flex-col bg-panel', props.hidden && 'hidden')}
+      className={cn(
+        'flex min-h-0 min-w-0 flex-1 flex-col overflow-hidden rounded-md border border-line bg-bg',
+        props.hidden && 'hidden',
+      )}
     >
-      <PanelHeader title="Output" id="output-title">
-        {props.status === 'stale' && hasOutput && (
-          <button
-            type="button"
-            onClick={props.onFormat}
-            className="mr-1 rounded px-1.5 text-xs text-warning hover:underline"
-          >
-            Input changed, format again
-          </button>
-        )}
-        <IconButton
-          label={props.copied ? 'Copied' : 'Copy formatted SQL'}
-          hint={props.copied ? undefined : `${MOD_KEY} ⇧ C`}
-          icon={props.copied ? <Check className="text-success" /> : <Copy />}
-          onClick={props.onCopy}
-          disabled={!hasOutput}
-        />
-        <IconButton
-          label="Download as .sql"
-          icon={<Download />}
-          onClick={props.onDownload}
-          disabled={!hasOutput}
-          tooltipAlign="end"
-        />
+      <PanelHeader
+        title="Output"
+        filename="formatted.sql"
+        id="output-title"
+        meta={hasOutput && !showError ? `${lines} ${lines === 1 ? 'line' : 'lines'}` : undefined}
+      >
+        <span role="status" className="mr-1 inline-flex items-center gap-1.5 text-xs text-muted [&_svg]:size-3.5">
+          {status.icon}
+          {props.status === 'stale' && hasOutput ? (
+            <button type="button" onClick={props.onFormat} className="hover:text-accent hover:underline">
+              Input changed, format again
+            </button>
+          ) : (
+            <span className="hidden sm:inline">{status.label}</span>
+          )}
+        </span>
+        <div className="flex items-center" role="group" aria-label="Output actions">
+          <IconButton
+            variant="default"
+            className="rounded-r-none"
+            label={props.copied ? 'Copied' : 'Copy formatted SQL'}
+            hint={props.copied ? undefined : `${MOD_KEY} ⇧ C`}
+            icon={props.copied ? <Check className="text-success" /> : <Copy />}
+            onClick={props.onCopy}
+            disabled={!hasOutput}
+          />
+          <IconButton
+            variant="default"
+            className="-ml-px rounded-l-none"
+            label="Download as .sql"
+            icon={<Download />}
+            onClick={props.onDownload}
+            disabled={!hasOutput}
+            tooltipAlign="end"
+          />
+        </div>
       </PanelHeader>
 
       {props.warning && hasOutput && props.status !== 'stale' && (
-        <div role="status" className="flex shrink-0 items-start gap-2 border-b border-line bg-accent-soft px-4 py-2 text-xs text-fg">
+        <div role="status" className="flex shrink-0 items-start gap-2 border-b border-warning/40 bg-accent-soft px-4 py-2 text-xs text-fg">
           <TriangleAlert className="mt-px size-3.5 shrink-0 text-warning" aria-hidden="true" />
           {props.warning}
         </div>
@@ -82,24 +111,31 @@ export function OutputPanel(props: OutputPanelProps) {
   )
 }
 
+/** A GitHub-style blankslate. */
 function EmptyState({ status, onFormat }: { status: FormatStatus; onFormat: () => void }) {
   const canFormat = status === 'unformatted' || status === 'stale'
   return (
-    <div className="flex h-full flex-col items-center justify-center gap-3 px-6 text-center">
+    <div className="flex h-full flex-col items-center justify-center gap-2 px-6 text-center">
       {status === 'formatting' ? (
-        <p className="text-[13px] text-muted">Formatting…</p>
+        <p className="text-sm text-muted">Formatting…</p>
       ) : (
         <>
-          <p className="text-[13px] text-muted">
-            {canFormat ? 'Ready to format.' : 'Formatted SQL appears here.'}
+          <FileCode2 className="mb-1 size-6 text-faint" aria-hidden="true" />
+          <p className="text-base font-semibold text-fg">
+            {canFormat ? 'Ready when you are' : 'Nothing formatted yet'}
           </p>
           {canFormat ? (
-            <Button variant="outline" size="sm" onClick={onFormat}>
-              Format SQL <Kbd>{MOD_KEY}</Kbd>
-              <Kbd>↵</Kbd>
+            <Button variant="default" size="sm" className="mt-2" onClick={onFormat}>
+              Format SQL
+              <span className="flex gap-0.5">
+                <Kbd>{MOD_KEY}</Kbd>
+                <Kbd>↵</Kbd>
+              </span>
             </Button>
           ) : (
-            <p className="max-w-[34ch] text-xs text-faint">Paste a query into the input, or load one from Samples.</p>
+            <p className="max-w-[36ch] text-sm text-muted">
+              Paste a query into <span className="font-mono text-[13px] text-fg">query.sql</span>, or pick one from Samples.
+            </p>
           )}
         </>
       )}
@@ -115,20 +151,15 @@ function ErrorState({
   onGoToError: (line: number, column?: number) => void
 }) {
   return (
-    <div role="alert" className="m-4 rounded-md border border-danger/30 bg-danger-soft p-3.5">
+    <div role="alert" className="m-4 rounded-md border border-danger/40 bg-danger-soft p-4">
       <div className="flex items-start gap-2.5">
         <CircleAlert className="mt-0.5 size-4 shrink-0 text-danger" aria-hidden="true" />
         <div className="min-w-0 space-y-1.5">
-          <p className="text-[13px] font-medium text-fg">This SQL couldn't be formatted</p>
-          <p className="text-[13px] text-muted">{error.message}</p>
+          <p className="text-sm font-semibold text-fg">This SQL couldn't be formatted</p>
+          <p className="text-sm text-muted">{error.message}</p>
           <p className="text-xs text-faint">Your input has not been changed.</p>
           {error.line !== undefined && (
-            <Button
-              variant="outline"
-              size="sm"
-              className="mt-1"
-              onClick={() => onGoToError(error.line ?? 1, error.column)}
-            >
+            <Button variant="default" size="sm" className="mt-1" onClick={() => onGoToError(error.line ?? 1, error.column)}>
               Go to line {error.line}
             </Button>
           )}
