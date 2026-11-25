@@ -1,4 +1,4 @@
-import { ArrowRight, CircleCheck, Moon, Star, Sun } from 'lucide-react'
+import { ArrowRight, Code2, Keyboard, Layers, Moon, ShieldCheck, SlidersHorizontal, Star, Sun, Undo2 } from 'lucide-react'
 import { Footer } from '../components/layout/Footer'
 import { GitHubMark, LogoMark } from '../components/layout/Logo'
 import { IconButton } from '../components/ui/Button'
@@ -9,33 +9,38 @@ import { APP_PATH, ISSUES_URL, REPOSITORY_NAME, REPOSITORY_OWNER, REPOSITORY_URL
 import { useTheme } from '../hooks/useTheme'
 import { cn } from '../lib/cn'
 import { MOD_KEY } from '../lib/platform'
-import { CodeSample } from './CodeSample'
-import { SAMPLE_AFTER as AFTER, SAMPLE_BEFORE as BEFORE } from './sample'
+import { HeroDemo } from './HeroDemo'
 
 
 const FEATURES = [
   {
     title: 'Dialect-aware',
+    icon: Layers,
     body: 'Separate rules for SQL Server and PostgreSQL. T-SQL GO batches stay on their own lines; casts, JSON operators and dollar quotes survive in PostgreSQL.',
   },
   {
     title: 'Checked after every run',
+    icon: ShieldCheck,
     body: 'Querylet compares input and output. If anything changed besides whitespace and keyword case, you get a warning instead of silent damage.',
   },
   {
     title: 'Never loses your input',
+    icon: Undo2,
     body: 'Errors point to the line and leave your SQL alone. Clear asks twice, and restore brings back what you had before.',
   },
   {
     title: 'A real editor',
+    icon: Code2,
     body: 'CodeMirror 6 with line numbers, highlighting and undo. Formatting runs in a Web Worker, so long scripts don’t freeze the page.',
   },
   {
     title: 'Your preferences',
+    icon: SlidersHorizontal,
     body: 'UPPER or lower keywords, 2 spaces, 4 spaces or tabs, AND/OR placement, blank lines between statements. Remembered in this browser.',
   },
   {
     title: 'Keyboard first',
+    icon: Keyboard,
     body: 'Format, copy and clear without leaving the keyboard. Copy and download as .sql are one click away.',
   },
 ]
@@ -49,7 +54,7 @@ export function Landing() {
     <div className="min-h-full">
       <header className="sticky top-0 z-30 border-b border-line bg-panel/90 backdrop-blur-sm">
         <div className="mx-auto flex h-14 max-w-6xl items-center gap-3 px-4">
-          <a href="./" className="flex items-center gap-2" aria-label="Querylet home">
+          <a href="./" className="group flex items-center gap-2" aria-label="Querylet home">
             <LogoMark className="size-6 text-fg" />
             <span className="font-mono text-[15px] font-semibold tracking-tight">querylet</span>
           </a>
@@ -86,7 +91,9 @@ export function Landing() {
 
       <main>
         {/* Hero: the product in one glance, before and after. */}
-        <section className="mx-auto max-w-6xl px-4 pb-16 pt-14 sm:pt-20">
+        <section className="relative">
+          <div aria-hidden="true" className="ql-indent-guides pointer-events-none absolute inset-0 -z-0" />
+          <div className="relative mx-auto max-w-6xl px-4 pb-16 pt-14 sm:pt-20">
           <p className="mb-5 font-mono text-sm text-muted">
             <a href={`https://github.com/${REPOSITORY_OWNER}`} className="hover:text-accent hover:underline" target="_blank" rel="noreferrer">
               {REPOSITORY_OWNER}
@@ -98,6 +105,7 @@ export function Landing() {
           </p>
           <h1 className="max-w-3xl text-4xl font-semibold leading-[1.1] tracking-tight text-fg sm:text-6xl">
             Make SQL readable.
+            <span aria-hidden="true" className="ql-caret ml-1 inline-block h-[0.85em] w-[0.08em] translate-y-[0.08em] rounded-sm bg-accent" />
           </h1>
           <p className="mt-5 max-w-2xl text-lg leading-relaxed text-muted">
             A small, open-source formatter for SQL Server and PostgreSQL. Paste a query, press{' '}
@@ -124,18 +132,9 @@ export function Landing() {
             <span className="text-sm text-muted">Free and MIT licensed.</span>
           </div>
 
-          <div className="mt-14 grid items-start gap-4 lg:grid-cols-[minmax(0,5fr)_minmax(0,6fr)]">
-            <CodeSample filename="query.sql" code={BEFORE} wrap />
-            <CodeSample
-              filename="formatted.sql"
-              code={AFTER}
-              badge={
-                <span className="inline-flex items-center gap-1 text-xs text-muted">
-                  <CircleCheck className="size-3.5 text-success" aria-hidden="true" />
-                  Formatted
-                </span>
-              }
-            />
+          <div className="mt-14">
+            <HeroDemo />
+          </div>
           </div>
         </section>
 
@@ -147,8 +146,11 @@ export function Landing() {
             </p>
             <dl className="mt-10 grid gap-x-10 gap-y-8 sm:grid-cols-2 lg:grid-cols-3">
               {FEATURES.map((feature) => (
-                <div key={feature.title} className="border-l-2 border-line pl-4">
-                  <dt className="font-semibold text-fg">{feature.title}</dt>
+                <div key={feature.title} className="group/feature border-l-2 border-line pl-4 transition-colors duration-200 hover:border-accent">
+                  <dt className="flex items-center gap-2 font-semibold text-fg">
+                    <feature.icon className="size-4 text-accent transition-transform duration-300 ease-[var(--ease-spring)] group-hover/feature:scale-110" aria-hidden="true" />
+                    {feature.title}
+                  </dt>
                   <dd className="mt-1.5 text-sm leading-relaxed text-muted">{feature.body}</dd>
                 </div>
               ))}

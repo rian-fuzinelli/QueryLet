@@ -76,7 +76,7 @@ export function PreferencesPopover({ preferences, onChange, compact = false }: P
           id={panelId}
           role="dialog"
           aria-label="Formatting preferences"
-          className="fixed inset-x-3 top-[96px] z-40 rounded-lg sm:absolute sm:inset-x-auto sm:left-0 sm:top-full sm:mt-1.5 sm:w-[300px] border border-line bg-raised p-1 shadow-[var(--ql-shadow)]"
+          className="fixed inset-x-3 top-[96px] z-40 rounded-lg sm:absolute sm:inset-x-auto sm:left-0 sm:top-full sm:mt-1.5 sm:w-[300px] border border-line ql-pop-in bg-raised p-1 shadow-[var(--ql-shadow)]"
         >
           <Row label="Keyword case">
             <SegmentedControl

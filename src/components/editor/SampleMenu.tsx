@@ -62,7 +62,7 @@ export function SampleMenu({ onSelect }: SampleMenuProps) {
           role="menu"
           aria-label="Sample queries"
           onKeyDown={onMenuKeyDown}
-          className="absolute right-0 top-full z-40 mt-1.5 w-[280px] max-w-[calc(100vw-24px)] rounded-lg border border-line bg-raised p-1 shadow-[var(--ql-shadow)]"
+          className="absolute right-0 top-full z-40 mt-1.5 w-[280px] max-w-[calc(100vw-24px)] rounded-lg border border-line ql-pop-in bg-raised p-1 shadow-[var(--ql-shadow)]"
         >
           {QUERY_EXAMPLES.map((example, index) => (
             <button

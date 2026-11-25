@@ -15,7 +15,7 @@ interface HeaderProps {
 export function Header({ theme, onToggleTheme }: HeaderProps) {
   return (
     <header className="flex h-14 shrink-0 items-center gap-3 border-b border-line bg-panel px-3 sm:px-4">
-      <a href={HOME_PATH} aria-label="Querylet project page" className="shrink-0 rounded-md">
+      <a href={HOME_PATH} aria-label="Querylet project page" className="group shrink-0 rounded-md">
         <LogoMark className="size-6 text-fg" />
       </a>
       <div className="flex min-w-0 items-center gap-2">

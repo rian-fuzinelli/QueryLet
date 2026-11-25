@@ -4,8 +4,8 @@ export function LogoMark({ className }: { className?: string }) {
     <svg viewBox="0 0 24 24" className={className} aria-hidden="true">
       <rect x="0.5" y="0.5" width="23" height="23" rx="6" fill="var(--ql-bg)" stroke="var(--ql-border)" />
       <rect x="5" y="6.5" width="14" height="2.6" rx="1.3" fill="var(--ql-accent)" />
-      <rect x="8.5" y="10.7" width="9" height="2.6" rx="1.3" fill="currentColor" opacity="0.6" />
-      <rect x="8.5" y="14.9" width="6" height="2.6" rx="1.3" fill="currentColor" opacity="0.6" />
+      <rect className="ql-logo-line" x="8.5" y="10.7" width="9" height="2.6" rx="1.3" fill="currentColor" opacity="0.6" />
+      <rect className="ql-logo-line" x="8.5" y="14.9" width="6" height="2.6" rx="1.3" fill="currentColor" opacity="0.6" />
     </svg>
   )
 }

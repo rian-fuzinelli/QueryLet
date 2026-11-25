@@ -13,7 +13,7 @@ export function Button({ variant = 'default', size = 'md', className, type = 'bu
     <button
       type={type}
       className={cn(
-        'inline-flex shrink-0 select-none items-center justify-center gap-2 rounded-md transition-colors duration-100',
+        'inline-flex shrink-0 select-none items-center justify-center gap-2 rounded-md transition-[background-color,border-color,box-shadow,transform,color] duration-150',
         size === 'md' ? 'h-8 px-3 text-sm' : 'h-7 px-2.5 text-xs',
         BUTTON_VARIANTS[variant],
         className,

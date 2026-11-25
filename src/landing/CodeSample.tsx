@@ -22,7 +22,10 @@ function colour(sql: string): ReactNode[] {
     if (token.startsWith("'")) style = 'var(--syn-string)'
     else if (token.startsWith('--')) style = 'var(--syn-comment)'
     else if (/^\d/.test(token)) style = 'var(--syn-number)'
-    else if (KEYWORDS.has(token.toLowerCase())) style = 'var(--syn-keyword)'
+    else if (KEYWORDS.has(token.toLowerCase())) {
+      out.push(<span key={i++} className="ql-kw" style={{ color: 'var(--syn-keyword)' }}>{token}</span>)
+      continue
+    }
     else if (/^[A-Za-z_]/.test(token) && sql[TOKEN.lastIndex] === '(') style = 'var(--syn-function)'
     else if (/^[(),.;*=<>]$/.test(token)) style = 'var(--syn-punctuation)'
     out.push(style ? <span key={i++} style={{ color: style }}>{token}</span> : token)
@@ -36,13 +39,20 @@ interface CodeSampleProps {
   /** Wrap long lines (for the unformatted "before" sample). */
   wrap?: boolean
   badge?: ReactNode
+  /** Reveal lines one after another (the hero demo). */
+  animate?: boolean
+  /** Shown instead of the code while it is not ready yet. */
+  pending?: ReactNode
+  /** Changing this replays the line animation. */
+  runKey?: number
+  className?: string
 }
 
 /** A code block dressed like a file on GitHub. */
-export function CodeSample({ filename, code, wrap = false, badge }: CodeSampleProps) {
+export function CodeSample({ filename, code, wrap = false, badge, animate = false, pending, runKey, className }: CodeSampleProps) {
   const lines = code.split('\n')
   return (
-    <figure className="flex min-w-0 flex-col overflow-hidden rounded-md border border-line bg-bg">
+    <figure className={`flex min-w-0 flex-col overflow-hidden rounded-md border border-line bg-bg ${className ?? ''}`}>
       <figcaption className="flex h-10 items-center gap-2 border-b border-line bg-panel px-3">
         <span className="font-mono text-xs font-semibold text-fg">{filename}</span>
         <span className="text-xs text-muted">
@@ -50,10 +60,17 @@ export function CodeSample({ filename, code, wrap = false, badge }: CodeSamplePr
         </span>
         {badge && <span className="ml-auto">{badge}</span>}
       </figcaption>
-      <pre className="overflow-x-auto py-3 font-mono text-[12.5px] leading-[1.7]">
+      {pending ? (
+        <div style={{ minHeight: `${lines.length * 12.5 * 1.7 + 24}px` }}>{pending}</div>
+      ) : (
+      <pre key={runKey} className="overflow-x-auto py-3 font-mono text-[12.5px] leading-[1.7]">
         <code className="grid">
           {lines.map((line, index) => (
-            <span key={index} className="grid grid-cols-[2.75rem_1fr]">
+            <span
+              key={index}
+              className={animate ? 'ql-line-in grid grid-cols-[2.75rem_1fr]' : 'grid grid-cols-[2.75rem_1fr]'}
+              style={animate ? { animationDelay: `${index * 55}ms` } : undefined}
+            >
               <span className="select-none pr-3 text-right text-faint" aria-hidden="true">
                 {index + 1}
               </span>
@@ -65,6 +82,7 @@ export function CodeSample({ filename, code, wrap = false, badge }: CodeSamplePr
           ))}
         </code>
       </pre>
+      )}
     </figure>
   )
 }

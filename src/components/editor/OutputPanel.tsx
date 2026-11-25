@@ -1,6 +1,6 @@
 import { Check, CircleAlert, CircleCheck, CircleDot, CircleX, Copy, Download, FileCode2, LoaderCircle, TriangleAlert } from 'lucide-react'
 import type { KeyBinding } from '@codemirror/view'
-import type { ReactNode } from 'react'
+import { useEffect, useRef, useState, type ReactNode } from 'react'
 import type { DialectId } from '../../features/sql-formatter/dialects'
 import type { FormatError } from '../../features/sql-formatter/format'
 import type { FormatStatus } from '../../hooks/useWorkspace'
@@ -43,6 +43,14 @@ export function OutputPanel(props: OutputPanelProps) {
   const lines = hasOutput ? props.value.split('\n').length : 0
   const status = STATUS[props.status]
 
+  // Each new result gets a quick light pass so the change is visible.
+  const [sweepKey, setSweepKey] = useState(0)
+  const previousValue = useRef(props.value)
+  useEffect(() => {
+    if (props.value !== '' && props.value !== previousValue.current) setSweepKey((k) => k + 1)
+    previousValue.current = props.value
+  }, [props.value])
+
   return (
     <section
       aria-labelledby="output-title"
@@ -58,7 +66,9 @@ export function OutputPanel(props: OutputPanelProps) {
         meta={hasOutput && !showError ? `${lines} ${lines === 1 ? 'line' : 'lines'}` : undefined}
       >
         <span role="status" className="mr-1 inline-flex items-center gap-1.5 text-xs text-muted [&_svg]:size-3.5">
-          {status.icon}
+          <span key={props.status} className="ql-pop inline-flex">
+            {status.icon}
+          </span>
           {props.status === 'stale' && hasOutput ? (
             <button type="button" onClick={props.onFormat} className="hover:text-accent hover:underline">
               Input changed, format again
@@ -73,7 +83,7 @@ export function OutputPanel(props: OutputPanelProps) {
             className="rounded-r-none"
             label={props.copied ? 'Copied' : 'Copy formatted SQL'}
             hint={props.copied ? undefined : `${MOD_KEY} ⇧ C`}
-            icon={props.copied ? <Check className="text-success" /> : <Copy />}
+            icon={props.copied ? <Check className="ql-pop text-success" /> : <Copy />}
             onClick={props.onCopy}
             disabled={!hasOutput}
           />
@@ -100,8 +110,11 @@ export function OutputPanel(props: OutputPanelProps) {
         {showError && props.error ? (
           <ErrorState error={props.error} onGoToError={props.onGoToError} />
         ) : hasOutput ? (
-          <div className={cn('h-full transition-opacity duration-150', props.status === 'stale' && 'opacity-60')}>
+          <div className={cn('relative h-full overflow-hidden transition-opacity duration-150', props.status === 'stale' && 'opacity-60')}>
             <SqlEditor label="Formatted SQL" value={props.value} dialect={props.dialect} readOnly shortcuts={props.shortcuts} />
+            {sweepKey > 0 && (
+              <div key={sweepKey} aria-hidden="true" className="ql-sweep pointer-events-none absolute inset-x-0 top-0 h-full" />
+            )}
           </div>
         ) : (
           <EmptyState status={props.status} onFormat={props.onFormat} />
