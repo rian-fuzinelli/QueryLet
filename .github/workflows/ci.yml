@@ -19,3 +19,16 @@ jobs:
       - run: npm run lint
       - run: npm test
       - run: npm run build
+
+  api:
+    runs-on: ubuntu-latest
+    defaults:
+      run:
+        working-directory: api
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-dotnet@v4
+        with:
+          global-json-file: api/global.json
+      - run: dotnet build
+      - run: dotnet test

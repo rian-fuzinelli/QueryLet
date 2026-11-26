@@ -25,3 +25,13 @@ dist-ssr
 
 # Test and coverage output
 coverage
+
+# .NET build output and local files
+bin/
+obj/
+TestResults/
+*.user
+.vs/
+.env
+.env.*
+!.env.example

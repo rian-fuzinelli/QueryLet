@@ -1,0 +1,9 @@
+<Solution>
+  <Folder Name="/src/">
+    <Project Path="src/Querylet.Api/Querylet.Api.csproj" />
+  </Folder>
+  <Folder Name="/tests/">
+    <Project Path="tests/Querylet.Api.UnitTests/Querylet.Api.UnitTests.csproj" />
+    <Project Path="tests/Querylet.Api.IntegrationTests/Querylet.Api.IntegrationTests.csproj" />
+  </Folder>
+</Solution>
