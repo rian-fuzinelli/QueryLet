@@ -1,0 +1,572 @@
+openapi: 3.1.0
+info:
+  title: Querylet API
+  version: 0.1.0
+  description: |
+    Optional API to save, organise and share SQL queries (spec 001).
+    The API never formats SQL. SQL is stored and returned exactly as sent.
+
+    Authentication: cookie session `__Host-querylet`, issued after signing in with
+    Google or GitHub (ADR-0008). Every request that changes data (POST, PUT, PATCH,
+    DELETE) MUST send the header `X-Querylet-Client: web` (CSRF protection).
+    Errors use RFC 9457 Problem Details with a stable `code`.
+servers:
+  - url: https://api.querylet.dev
+  - url: http://localhost:5080
+
+tags:
+  - name: Auth
+  - name: Account
+  - name: Queries
+  - name: Collections
+  - name: Shares
+
+paths:
+  /api/auth/sign-in/{provider}:
+    get:
+      tags: [Auth]
+      summary: Start sign-in with Google or GitHub
+      description: |
+        Redirects to the provider. After the provider calls back
+        (`/api/auth/callback/google` or `/api/auth/callback/github`, handled by the
+        authentication middleware), the account is created or found, the session
+        cookie is set, and the browser is redirected to `returnUrl`.
+        `returnUrl` must start with the configured app origin; otherwise the app root is used.
+      security: []
+      parameters:
+        - name: provider
+          in: path
+          required: true
+          schema: { type: string, enum: [google, github] }
+        - name: returnUrl
+          in: query
+          required: false
+          schema: { type: string, format: uri }
+      responses:
+        '302': { description: Redirect to the provider }
+        '400': { $ref: '#/components/responses/Validation' }
+        '429': { $ref: '#/components/responses/RateLimited' }
+
+  /api/auth/complete:
+    get:
+      tags: [Auth]
+      summary: Finish sign-in (internal step of the redirect flow)
+      description: |
+        The authentication middleware redirects here after the provider callback. Finds or creates the
+        account, sets the session cookie, and redirects to `returnUrl` (or the app with `?signin=failed`).
+        Not called by clients directly.
+      security: []
+      parameters:
+        - name: returnUrl
+          in: query
+          required: false
+          schema: { type: string, format: uri }
+      responses:
+        '302': { description: Redirect to the app }
+
+  /api/auth/sign-out:
+    post:
+      tags: [Auth]
+      summary: End the current session
+      parameters: [ { $ref: '#/components/parameters/ClientHeader' } ]
+      responses:
+        '204': { description: Signed out. The session cookie is cleared. }
+        '400': { $ref: '#/components/responses/CsrfHeaderMissing' }
+
+  /api/me:
+    get:
+      tags: [Account]
+      summary: The signed-in account
+      responses:
+        '200':
+          description: The account
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/Account' }
+        '401': { $ref: '#/components/responses/Unauthorized' }
+    delete:
+      tags: [Account]
+      summary: Delete the account and all of its data
+      description: Removes queries, collections and identities, turns every active share link of the account into `410`, and ends the session.
+      parameters: [ { $ref: '#/components/parameters/ClientHeader' } ]
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: { $ref: '#/components/schemas/DeleteAccountRequest' }
+      responses:
+        '204': { description: Deleted }
+        '400': { $ref: '#/components/responses/Validation' }
+        '401': { $ref: '#/components/responses/Unauthorized' }
+
+  /api/queries:
+    get:
+      tags: [Queries]
+      summary: List my queries, most recently updated first
+      parameters:
+        - name: collection
+          in: query
+          required: false
+          description: A collection id, or `none` for queries without a collection. Omit for all queries.
+          schema: { type: string }
+        - $ref: '#/components/parameters/Cursor'
+        - $ref: '#/components/parameters/Limit'
+      responses:
+        '200':
+          description: One page
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/QueryPage' }
+        '400': { $ref: '#/components/responses/Validation' }
+        '401': { $ref: '#/components/responses/Unauthorized' }
+        '404': { $ref: '#/components/responses/NotFound' }
+    post:
+      tags: [Queries]
+      summary: Save a query
+      parameters: [ { $ref: '#/components/parameters/ClientHeader' } ]
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: { $ref: '#/components/schemas/SaveQueryRequest' }
+      responses:
+        '201':
+          description: Saved
+          headers:
+            Location: { schema: { type: string }, description: '/api/queries/{id}' }
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/Query' }
+        '400': { $ref: '#/components/responses/Validation' }
+        '401': { $ref: '#/components/responses/Unauthorized' }
+        '404': { $ref: '#/components/responses/NotFound' }
+        '409': { $ref: '#/components/responses/LimitReached' }
+
+  /api/queries/{queryId}:
+    parameters: [ { $ref: '#/components/parameters/QueryId' } ]
+    get:
+      tags: [Queries]
+      summary: Open a query
+      responses:
+        '200':
+          description: The query
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/Query' }
+        '401': { $ref: '#/components/responses/Unauthorized' }
+        '404': { $ref: '#/components/responses/NotFound' }
+    put:
+      tags: [Queries]
+      summary: Update title, SQL, dialect and preferences
+      parameters: [ { $ref: '#/components/parameters/ClientHeader' } ]
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: { $ref: '#/components/schemas/UpdateQueryRequest' }
+      responses:
+        '200':
+          description: Updated
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/Query' }
+        '400': { $ref: '#/components/responses/Validation' }
+        '401': { $ref: '#/components/responses/Unauthorized' }
+        '404': { $ref: '#/components/responses/NotFound' }
+        '409': { $ref: '#/components/responses/VersionConflict' }
+    delete:
+      tags: [Queries]
+      summary: Delete a query
+      description: An active share link of this query becomes `410`.
+      parameters: [ { $ref: '#/components/parameters/ClientHeader' } ]
+      responses:
+        '204': { description: Deleted }
+        '401': { $ref: '#/components/responses/Unauthorized' }
+        '404': { $ref: '#/components/responses/NotFound' }
+
+  /api/queries/{queryId}/collection:
+    parameters: [ { $ref: '#/components/parameters/QueryId' } ]
+    put:
+      tags: [Queries]
+      summary: Put the query in a collection, move it, or take it out
+      parameters: [ { $ref: '#/components/parameters/ClientHeader' } ]
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: { $ref: '#/components/schemas/SetQueryCollectionRequest' }
+      responses:
+        '200':
+          description: Updated
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/Query' }
+        '400': { $ref: '#/components/responses/Validation' }
+        '401': { $ref: '#/components/responses/Unauthorized' }
+        '404': { $ref: '#/components/responses/NotFound' }
+        '409': { $ref: '#/components/responses/VersionConflict' }
+
+  /api/queries/{queryId}/share:
+    parameters: [ { $ref: '#/components/parameters/QueryId' } ]
+    get:
+      tags: [Shares]
+      summary: The active share link of a query, if any
+      responses:
+        '200':
+          description: Active link
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/ShareLink' }
+        '401': { $ref: '#/components/responses/Unauthorized' }
+        '404': { $ref: '#/components/responses/NotFound' }
+    post:
+      tags: [Shares]
+      summary: Create a share link, or return the active one
+      parameters: [ { $ref: '#/components/parameters/ClientHeader' } ]
+      responses:
+        '200':
+          description: The query already had an active link; it is returned unchanged
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/ShareLink' }
+        '201':
+          description: A new link was created
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/ShareLink' }
+        '401': { $ref: '#/components/responses/Unauthorized' }
+        '404': { $ref: '#/components/responses/NotFound' }
+    delete:
+      tags: [Shares]
+      summary: Revoke the active share link
+      parameters: [ { $ref: '#/components/parameters/ClientHeader' } ]
+      responses:
+        '204': { description: Revoked. The link now answers `410`. }
+        '401': { $ref: '#/components/responses/Unauthorized' }
+        '404': { $ref: '#/components/responses/NotFound' }
+
+  /api/shares/{token}:
+    get:
+      tags: [Shares]
+      summary: Open a shared query (public, read-only)
+      security: []
+      parameters:
+        - name: token
+          in: path
+          required: true
+          schema: { type: string, pattern: '^[A-Za-z0-9_-]{43}$' }
+      responses:
+        '200':
+          description: The latest saved version of the query
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/SharedQuery' }
+        '404': { $ref: '#/components/responses/NotFound' }
+        '405': { description: Any method other than GET. The link is read-only (`method-not-allowed`). }
+        '410': { $ref: '#/components/responses/ShareGone' }
+        '429': { $ref: '#/components/responses/RateLimited' }
+
+  /api/collections:
+    get:
+      tags: [Collections]
+      summary: List my collections, by name
+      responses:
+        '200':
+          description: All collections (at most 100)
+          content:
+            application/json:
+              schema:
+                type: object
+                required: [items]
+                properties:
+                  items:
+                    type: array
+                    items: { $ref: '#/components/schemas/Collection' }
+        '401': { $ref: '#/components/responses/Unauthorized' }
+    post:
+      tags: [Collections]
+      summary: Create a collection
+      parameters: [ { $ref: '#/components/parameters/ClientHeader' } ]
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: { $ref: '#/components/schemas/CreateCollectionRequest' }
+      responses:
+        '201':
+          description: Created
+          headers:
+            Location: { schema: { type: string }, description: '/api/collections/{id}' }
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/Collection' }
+        '400': { $ref: '#/components/responses/Validation' }
+        '401': { $ref: '#/components/responses/Unauthorized' }
+        '409': { $ref: '#/components/responses/Conflict' }
+
+  /api/collections/{collectionId}:
+    parameters:
+      - name: collectionId
+        in: path
+        required: true
+        schema: { type: string, format: uuid }
+    put:
+      tags: [Collections]
+      summary: Rename a collection
+      parameters: [ { $ref: '#/components/parameters/ClientHeader' } ]
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: { $ref: '#/components/schemas/RenameCollectionRequest' }
+      responses:
+        '200':
+          description: Renamed
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/Collection' }
+        '400': { $ref: '#/components/responses/Validation' }
+        '401': { $ref: '#/components/responses/Unauthorized' }
+        '404': { $ref: '#/components/responses/NotFound' }
+        '409': { $ref: '#/components/responses/Conflict' }
+    delete:
+      tags: [Collections]
+      summary: Delete a collection. Its queries are kept, without a collection.
+      parameters: [ { $ref: '#/components/parameters/ClientHeader' } ]
+      responses:
+        '204': { description: Deleted }
+        '401': { $ref: '#/components/responses/Unauthorized' }
+        '404': { $ref: '#/components/responses/NotFound' }
+
+components:
+  securitySchemes:
+    session:
+      type: apiKey
+      in: cookie
+      name: __Host-querylet
+
+  parameters:
+    ClientHeader:
+      name: X-Querylet-Client
+      in: header
+      required: true
+      schema: { type: string, const: web }
+    QueryId:
+      name: queryId
+      in: path
+      required: true
+      schema: { type: string, format: uuid }
+    Cursor:
+      name: cursor
+      in: query
+      required: false
+      description: Opaque value from `nextCursor` of the previous page.
+      schema: { type: string }
+    Limit:
+      name: limit
+      in: query
+      required: false
+      schema: { type: integer, minimum: 1, maximum: 100, default: 50 }
+
+  schemas:
+    Dialect:
+      type: string
+      enum: [postgresql, mysql, mariadb, sqlite, tsql, oracle, db2]
+    FormattingPreferences:
+      type: object
+      additionalProperties: false
+      required: [keywordCase, indentation, linesBetweenStatements, logicalOperator, caseDataTypes]
+      properties:
+        keywordCase: { type: string, enum: [upper, lower] }
+        indentation: { type: string, enum: ['2', '4', tab] }
+        linesBetweenStatements: { type: integer, enum: [1, 2] }
+        logicalOperator: { type: string, enum: [before, after] }
+        caseDataTypes: { type: boolean }
+
+    Account:
+      type: object
+      required: [displayName, providers, createdAt]
+      properties:
+        displayName: { type: string }
+        email: { type: [string, 'null'] }
+        providers:
+          type: array
+          items: { type: string, enum: [google, github] }
+        createdAt: { type: string, format: date-time }
+    DeleteAccountRequest:
+      type: object
+      required: [confirmation]
+      properties:
+        confirmation:
+          type: string
+          const: DELETE
+          description: Must be exactly `DELETE`.
+
+    SaveQueryRequest:
+      type: object
+      additionalProperties: false
+      required: [title, sql, dialect, preferences]
+      properties:
+        title: { type: string, minLength: 1, maxLength: 120 }
+        sql: { type: string, minLength: 1, maxLength: 200000 }
+        dialect: { $ref: '#/components/schemas/Dialect' }
+        preferences: { $ref: '#/components/schemas/FormattingPreferences' }
+        collectionId: { type: [string, 'null'], format: uuid }
+    UpdateQueryRequest:
+      type: object
+      additionalProperties: false
+      required: [title, sql, dialect, preferences, version]
+      properties:
+        title: { type: string, minLength: 1, maxLength: 120 }
+        sql: { type: string, minLength: 1, maxLength: 200000 }
+        dialect: { $ref: '#/components/schemas/Dialect' }
+        preferences: { $ref: '#/components/schemas/FormattingPreferences' }
+        version: { type: integer, format: int64, description: '`version` from the last read' }
+    SetQueryCollectionRequest:
+      type: object
+      additionalProperties: false
+      required: [collectionId, version]
+      properties:
+        collectionId: { type: [string, 'null'], format: uuid, description: '`null` takes the query out of its collection' }
+        version: { type: integer, format: int64 }
+    Query:
+      type: object
+      required: [id, title, sql, dialect, preferences, collectionId, hasActiveShare, createdAt, updatedAt, version]
+      properties:
+        id: { type: string, format: uuid }
+        title: { type: string }
+        sql: { type: string }
+        dialect: { $ref: '#/components/schemas/Dialect' }
+        preferences: { $ref: '#/components/schemas/FormattingPreferences' }
+        collectionId: { type: [string, 'null'], format: uuid }
+        hasActiveShare: { type: boolean }
+        createdAt: { type: string, format: date-time }
+        updatedAt: { type: string, format: date-time }
+        version: { type: integer, format: int64 }
+    QuerySummary:
+      type: object
+      description: List item. Has no SQL, to keep pages small.
+      required: [id, title, dialect, collectionId, hasActiveShare, sqlLength, updatedAt]
+      properties:
+        id: { type: string, format: uuid }
+        title: { type: string }
+        dialect: { $ref: '#/components/schemas/Dialect' }
+        collectionId: { type: [string, 'null'], format: uuid }
+        hasActiveShare: { type: boolean }
+        sqlLength: { type: integer }
+        updatedAt: { type: string, format: date-time }
+    QueryPage:
+      type: object
+      required: [items, nextCursor]
+      properties:
+        items:
+          type: array
+          items: { $ref: '#/components/schemas/QuerySummary' }
+        nextCursor: { type: [string, 'null'] }
+
+    Collection:
+      type: object
+      required: [id, name, queryCount, createdAt, updatedAt, version]
+      properties:
+        id: { type: string, format: uuid }
+        name: { type: string }
+        queryCount: { type: integer }
+        createdAt: { type: string, format: date-time }
+        updatedAt: { type: string, format: date-time }
+        version: { type: integer, format: int64 }
+    CreateCollectionRequest:
+      type: object
+      additionalProperties: false
+      required: [name]
+      properties:
+        name: { type: string, minLength: 1, maxLength: 80 }
+    RenameCollectionRequest:
+      type: object
+      additionalProperties: false
+      required: [name, version]
+      properties:
+        name: { type: string, minLength: 1, maxLength: 80 }
+        version: { type: integer, format: int64 }
+
+    ShareLink:
+      type: object
+      required: [token, url, createdAt]
+      properties:
+        token: { type: string }
+        url: { type: string, format: uri, description: 'Public app URL, e.g. https://querylet.dev/s/{token}' }
+        createdAt: { type: string, format: date-time }
+    SharedQuery:
+      type: object
+      description: Public view. Never includes ids, email or other queries.
+      required: [title, sql, dialect, preferences, ownerDisplayName, updatedAt]
+      properties:
+        title: { type: string }
+        sql: { type: string }
+        dialect: { $ref: '#/components/schemas/Dialect' }
+        preferences: { $ref: '#/components/schemas/FormattingPreferences' }
+        ownerDisplayName: { type: string }
+        updatedAt: { type: string, format: date-time }
+
+    Problem:
+      type: object
+      required: [type, title, status, code]
+      properties:
+        type: { type: string, format: uri, example: 'https://querylet.dev/problems/version-conflict' }
+        title: { type: string }
+        status: { type: integer }
+        detail: { type: string }
+        code:
+          type: string
+          enum:
+            - validation
+            - unauthorized
+            - csrf-header-missing
+            - query-not-found
+            - collection-not-found
+            - share-not-found
+            - share-gone
+            - version-conflict
+            - collection-name-taken
+            - query-limit-reached
+            - collection-limit-reached
+            - rate-limited
+            - method-not-allowed
+            - internal-error
+        errors:
+          type: object
+          description: Validation errors by field (only for `validation`).
+          additionalProperties:
+            type: array
+            items: { type: string }
+
+  responses:
+    Validation:
+      description: Invalid input (`validation`)
+      content: { application/problem+json: { schema: { $ref: '#/components/schemas/Problem' } } }
+    CsrfHeaderMissing:
+      description: Missing `X-Querylet-Client` header (`csrf-header-missing`)
+      content: { application/problem+json: { schema: { $ref: '#/components/schemas/Problem' } } }
+    Unauthorized:
+      description: No valid session (`unauthorized`)
+      content: { application/problem+json: { schema: { $ref: '#/components/schemas/Problem' } } }
+    NotFound:
+      description: Does not exist or belongs to someone else (`query-not-found`, `collection-not-found`, `share-not-found`)
+      content: { application/problem+json: { schema: { $ref: '#/components/schemas/Problem' } } }
+    ShareGone:
+      description: The link was revoked, its query deleted, or its account deleted (`share-gone`)
+      content: { application/problem+json: { schema: { $ref: '#/components/schemas/Problem' } } }
+    VersionConflict:
+      description: Someone changed it since you read it (`version-conflict`)
+      content: { application/problem+json: { schema: { $ref: '#/components/schemas/Problem' } } }
+    Conflict:
+      description: Name already used, or limit reached (`collection-name-taken`, `collection-limit-reached`)
+      content: { application/problem+json: { schema: { $ref: '#/components/schemas/Problem' } } }
+    LimitReached:
+      description: Account limit reached (`query-limit-reached`)
+      content: { application/problem+json: { schema: { $ref: '#/components/schemas/Problem' } } }
+    RateLimited:
+      description: Too many requests (`rate-limited`)
+      content: { application/problem+json: { schema: { $ref: '#/components/schemas/Problem' } } }
+
+security:
+  - session: []

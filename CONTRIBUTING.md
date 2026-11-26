@@ -1,6 +1,6 @@
 # Contributing to Querylet
 
-Thanks for taking the time to contribute. Querylet aims to stay small and focused: a fast, private SQL formatter for SQL Server and PostgreSQL. Changes that make that experience better are very welcome. Changes that add scope are best discussed in an issue first.
+Thanks for taking the time to contribute. Querylet aims to stay small and focused: a fast, private SQL formatter for the major relational databases. Changes that make that experience better are very welcome. Changes that add scope are best discussed in an issue first.
 
 ## Before you start
 

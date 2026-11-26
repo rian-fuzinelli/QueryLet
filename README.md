@@ -1,21 +1,66 @@
 <p align="center">
-  <img src="public/favicon.svg" width="44" height="44" alt="" />
+  <img src="public/favicon.svg" width="48" height="48" alt="" />
 </p>
 
 <h1 align="center">Querylet</h1>
 
-<p align="center">Make SQL readable.</p>
+<p align="center"><strong>Make SQL readable.</strong><br />A free, open-source SQL formatter that runs entirely in your browser.</p>
 
-Querylet is a small, browser-based SQL formatter for **SQL Server (T-SQL)** and **PostgreSQL**. Paste a query, press <kbd>Ctrl</kbd>/<kbd>⌘</kbd> + <kbd>Enter</kbd>, and copy or download the result.
+<p align="center">
+  <a href="https://github.com/rian-fuzinelli/querylet/actions/workflows/ci.yml"><img alt="CI" src="https://github.com/rian-fuzinelli/querylet/actions/workflows/ci.yml/badge.svg" /></a>
+  <a href="LICENSE"><img alt="License: MIT" src="https://img.shields.io/badge/license-MIT-6c5ce7" /></a>
+  <img alt="Node 20+" src="https://img.shields.io/badge/node-%3E%3D20-3c873a" />
+</p>
 
-There is no account, no backend and no tracking. Formatting runs entirely in your browser, in a Web Worker, so your SQL never leaves your machine.
+![Querylet formatting a PostgreSQL query in dark mode](docs/screenshots/workspace-dark.png)
 
-## Screenshots
+## Contents
 
-![Querylet in dark mode, formatting a PostgreSQL CTE](docs/screenshots/workspace-dark.png)
+- [Overview](#overview)
+- [Features](#features)
+- [Supported SQL dialects](#supported-sql-dialects)
+- [Quick start](#quick-start)
+- [Usage](#usage)
+- [Documentation](#documentation)
+- [Architecture](#architecture)
+- [Development](#development)
+- [Known limitations](#known-limitations)
+- [Roadmap](#roadmap)
+- [Contributing](#contributing)
+- [License](#license)
+
+## Overview
+
+Paste a query, press <kbd>Ctrl</kbd>/<kbd>⌘</kbd> + <kbd>Enter</kbd>, and copy or download the result.
+
+The formatter needs no account, no backend and no tracking. Formatting runs in a Web Worker in your browser, so the SQL you format never leaves your machine. After every format it checks that only whitespace and keyword case changed, and warns you if anything else did.
+
+It formats SQL. It does not run queries or validate them against a database.
+
+### What sends data, and what does not
+
+| Feature | Sends data? |
+| --- | --- |
+| Formatting, preferences, samples, copy, download, draft | **No.** Everything stays in your browser |
+| Saving, sharing and collections *(planned)* | **Only when you choose to.** Signing in with Google or GitHub, then pressing Save or Share, sends that query to the Querylet API |
+
+Saving and sharing are built in the API but not yet in the web app (spec 002). See [Roadmap](#roadmap).
+
+## Features
+
+- **Seven dialects**, switchable at any time, each with its own syntax rules.
+- **A real SQL editor.** [CodeMirror 6](https://codemirror.net/) with dialect-aware highlighting, line numbers, bracket matching, undo history and automatic indentation.
+- **A safety check on every result.** Code is compared with whitespace removed and keyword case ignored. String literals, quoted identifiers and comments must match exactly. If they do not, the output is shown with a warning.
+- **T-SQL `GO` batches.** `GO` and `GO n` stay on their own lines.
+- **Errors that keep your input.** If the SQL cannot be parsed, the input is untouched and **Go to line** jumps to the reported position.
+- **Preferences saved in your browser:** keyword case, indentation (2 spaces, 4 spaces, tabs), blank lines between statements, `AND` / `OR` placement, and whether case applies to data types.
+- **Actions:** format, copy, download as `.sql`, clear (confirmed by a second press), restore the previous input, and use the output as the new input.
+- **Sample queries** for joins, CTEs, aggregation, upserts, window functions and dialect-specific syntax.
+- **Your draft is kept** in local storage, so a reload does not lose work.
+- Light and dark themes, keyboard shortcuts, and a one-panel layout with an Input / Output switch on small screens.
 
 <details>
-<summary>Project page, light theme and mobile</summary>
+<summary>More screenshots</summary>
 
 ![The Querylet project page](docs/screenshots/project-page.png)
 
@@ -25,60 +70,23 @@ There is no account, no backend and no tracking. Formatting runs entirely in you
 
 </details>
 
-## Features
-
-The site has two pages: a short project page at `/` that explains what Querylet does, and the formatter itself at `/app/`.
-
-- **A real SQL editor.** [CodeMirror 6](https://codemirror.net/) with dialect-aware syntax highlighting, line numbers, bracket matching, undo history and automatic indentation. Keywords, strings, numbers, comments, functions, data types and identifiers are visually distinct.
-- **Dialect-aware formatting** powered by [sql-formatter](https://github.com/sql-formatter-org/sql-formatter): SELECT, JOIN, WHERE, GROUP BY, HAVING, ORDER BY, INSERT, UPDATE, DELETE, WITH (CTEs), CASE, subqueries and scripts with multiple statements.
-- **T-SQL `GO` batches.** `GO` (and `GO n`) separators are kept on their own lines. sql-formatter does not understand `GO`, so Querylet splits the script into batches, formats each one and puts the separators back.
-- **A safety check on every result.** After formatting, Querylet compares the input and output with whitespace removed and keyword case ignored, while string literals, quoted identifiers and comments must match exactly. If anything else changed, the output is shown with a warning instead of silently passing.
-- **Errors that keep your input.** If the formatter cannot parse the SQL, the input stays untouched, the error explains what went wrong, and **Go to line** jumps to the reported position.
-- **Formatting preferences**, saved in your browser:
-  - Keyword case: UPPERCASE or lowercase
-  - Indentation: 2 spaces, 4 spaces or tabs
-  - Blank lines between statements: 1 or 2
-  - AND / OR placement: start or end of line
-  - Whether keyword case also applies to data types
-- **Actions:** format, copy, download as `.sql`, clear (with a second-press confirmation), restore the previous input, and use the output as the new input.
-- **Statistics** in the file header: lines, characters and an approximate statement count, plus a check-style formatting status on the output.
-- **Sample queries** covering joins, CTEs, aggregation, INSERT, UPDATE and dialect-specific syntax.
-- **Your draft is kept** in local storage, so a reload or a closed tab does not lose work.
-- Dark and light themes, keyboard shortcuts, and a single-panel layout with an Input / Output switch on small screens.
-
-### Keyboard shortcuts
-
-| Action | Windows / Linux | macOS |
-| --- | --- | --- |
-| Format SQL | <kbd>Ctrl</kbd> <kbd>Enter</kbd> | <kbd>⌘</kbd> <kbd>Enter</kbd> |
-| Copy formatted SQL | <kbd>Ctrl</kbd> <kbd>Shift</kbd> <kbd>C</kbd> | <kbd>⌘</kbd> <kbd>Shift</kbd> <kbd>C</kbd> |
-| Clear input (press twice) | <kbd>Ctrl</kbd> <kbd>Shift</kbd> <kbd>Backspace</kbd> | <kbd>⌘</kbd> <kbd>Shift</kbd> <kbd>Backspace</kbd> |
-
-Standard editor shortcuts (undo, redo, indent with <kbd>Tab</kbd>, and so on) work as usual. Press <kbd>Esc</kbd> then <kbd>Tab</kbd> to move focus out of the editor.
-
 ## Supported SQL dialects
 
-| Dialect | Formatter dialect | Notes |
+| Dialect | Formatter dialect | Handled by the scanner and editor |
 | --- | --- | --- |
-| SQL Server (T-SQL) | `transactsql` | `[bracketed]` identifiers, `@variables`, `N'...'` strings, `TOP`, `APPLY`, `MERGE`, `GO` batches |
-| PostgreSQL | `postgresql` | `::` casts, JSON operators, `$1` parameters, dollar-quoted strings, `E'...'` strings, `ON CONFLICT`, `RETURNING` |
+| PostgreSQL | `postgresql` | `::` casts, JSON operators, `$1` parameters, dollar-quoted strings, `E'...'` strings |
+| MySQL | `mysql` | Backtick identifiers, `#` comments, backslash escapes |
+| MariaDB | `mariadb` | Backtick identifiers, `#` comments, backslash escapes |
+| SQLite | `sqlite` | Backtick and `[bracket]` identifiers |
+| SQL Server (T-SQL) | `transactsql` | `[bracketed]` identifiers, `@variables`, `N'...'` strings, `GO` batches |
+| Oracle (PL/SQL) | `plsql` | Standard quoting |
+| IBM Db2 | `db2` | Standard quoting |
 
-### Known limitations
+Adding a dialect is described in [ADR-0005](docs/adr/0005-dialect-registry.md).
 
-Querylet formats SQL with sql-formatter 15, which is a formatter rather than a full parser for either dialect. These are the limitations we know about. Each one is pinned by a test in [`tests/format.test.ts`](tests/format.test.ts), so a library upgrade that changes the behaviour will be noticed.
+## Quick start
 
-- **Identifiers that are also keywords are cased like keywords.** For example, a column named `month` becomes `MONTH` with uppercase keywords. Unquoted identifiers are case-insensitive in PostgreSQL. In SQL Server they are case-insensitive under the default collations, but **a database with a case-sensitive collation can treat `MONTH` and `month` as different names**. If you use one, choose lowercase keywords or quote such identifiers.
-- **T-SQL table hints** such as `WITH (NOLOCK)` are laid out as if they started a `WITH` clause. The SQL is unchanged; only the layout looks odd.
-- **The T-SQL `OUTPUT` clause** is not recognised as a clause, so it stays on the line of the preceding expression and keeps its original case.
-- **PostgreSQL dollar-quoted bodies** (`$$ ... $$`), such as function bodies, are left exactly as written and are not formatted inside.
-- **Blank lines in the input are not preserved.** sql-formatter rebuilds all whitespace. Querylet controls the spacing between statements instead.
-- **Right-aligned keywords are not offered.** sql-formatter's `tabularRight` style is deprecated and not reliable enough to expose.
-- **The statement count is approximate.** It counts semicolons (and `GO` in T-SQL) outside strings and comments. T-SQL statements written without semicolons count as one.
-- Querylet does **not** validate or execute SQL. A query that formats successfully can still be invalid for your database.
-
-## Installation
-
-Requirements: Node.js 20 or newer and npm.
+Requirements: Node.js 20 or newer (`.nvmrc` pins 22) and npm.
 
 ```bash
 git clone https://github.com/rian-fuzinelli/querylet.git
@@ -87,70 +95,125 @@ npm install
 npm run dev
 ```
 
-Then open the URL that Vite prints (usually http://localhost:5173). The formatter is at `/app/`.
+Open the URL that Vite prints (usually http://localhost:5173). The project page is at `/` and the formatter is at `/app/`.
 
-To build a static site you can host anywhere:
+To build static files you can host anywhere:
 
 ```bash
 npm run build     # outputs to dist/
 npm run preview   # serves the production build locally
 ```
 
-## Development
+## Usage
 
-| Command | What it does |
+1. Choose a dialect.
+2. Paste your SQL into **Your SQL**, or pick a query from **Samples**.
+3. Press **Format SQL**.
+4. Copy or download the result.
+
+| Action | Windows / Linux | macOS |
+| --- | --- | --- |
+| Format SQL | <kbd>Ctrl</kbd> <kbd>Enter</kbd> | <kbd>⌘</kbd> <kbd>Enter</kbd> |
+| Copy formatted SQL | <kbd>Ctrl</kbd> <kbd>Shift</kbd> <kbd>C</kbd> | <kbd>⌘</kbd> <kbd>Shift</kbd> <kbd>C</kbd> |
+| Clear input (press twice) | <kbd>Ctrl</kbd> <kbd>Shift</kbd> <kbd>Backspace</kbd> | <kbd>⌘</kbd> <kbd>Shift</kbd> <kbd>Backspace</kbd> |
+
+Standard editor shortcuts work as usual, including <kbd>Tab</kbd> to indent. Press <kbd>Esc</kbd> then <kbd>Tab</kbd> to move focus out of the editor.
+
+## Documentation
+
+| Document | What it answers |
 | --- | --- |
-| `npm run dev` | Start the development server |
-| `npm test` | Run the unit and integration tests once (Vitest) |
-| `npm run test:watch` | Run tests in watch mode |
-| `npm run lint` | Lint with oxlint (warnings fail the run) |
-| `npm run typecheck` | Type-check with TypeScript in strict mode |
-| `npm run build` | Type-check and build for production |
-| `npm run check` | Typecheck, lint, test and build, as CI does |
+| [Software Requirements Specification](docs/srs.md) | What Querylet must do, the qualities it must have, and how each is verified |
+| [Architecture decision records](docs/adr/README.md) | Why it is built this way, and what each choice costs |
+| [CONTRIBUTING.md](CONTRIBUTING.md) | How to propose and submit a change |
+| [CODE_OF_CONDUCT.md](CODE_OF_CONDUCT.md) | How we treat each other |
 
-### Project structure
+The decisions at a glance:
+
+| ADR | Decision |
+| --- | --- |
+| [0001](docs/adr/0001-format-in-the-browser.md) | Format in the browser, in a Web Worker |
+| [0002](docs/adr/0002-use-sql-formatter-library.md) | Use `sql-formatter` instead of writing a formatter |
+| [0003](docs/adr/0003-codemirror-over-monaco.md) | CodeMirror 6 as the editor |
+| [0004](docs/adr/0004-semantic-preservation-check.md) | Verify every result with a lexical scanner |
+| [0005](docs/adr/0005-dialect-registry.md) | Declare dialect differences in one registry |
+| [0006](docs/adr/0006-static-two-page-site.md) | A static site with a project page and an app page |
+| [0007](docs/adr/0007-optional-api-for-saving-and-sharing.md) | An optional API for saving and sharing queries |
+| [0008](docs/adr/0008-social-login-with-google-and-github.md) | Social login with Google and GitHub, in a cookie session |
+
+## Architecture
 
 ```
 src/
   app/                    Formatter shell: wires state, shortcuts and layout together
   landing/                Project page (served at /)
+  assets/dialects/        Database logos
   components/
     editor/               CodeMirror wrapper, input and output panels, samples menu
     layout/               Header, footer and logo
     settings/             Formatting preferences popover
     toolbar/              Primary actions
-    ui/                   Small primitives: buttons, tooltip, segmented control, toast
+    ui/                   Small primitives: buttons, menu, tooltip, segmented control, toast
   features/
-    sql-formatter/        Formatting engine: dialects, preferences, GO batches,
-                          safety check, Web Worker and its client
+    sql-formatter/        Dialect registry, preferences, GO batches, safety check,
+                          Web Worker and its client
     query-examples/       Sample queries
     query-statistics/     Line, character and statement counts
   hooks/                  Workspace state, preferences, theme and small utilities
   lib/                    Framework-free helpers: SQL scanner, storage, clipboard, download
   styles/                 Tailwind entry point and design tokens
 tests/                    Vitest suites and fixtures
-index.html                Project page entry
-app/index.html            Formatter entry
+docs/                     SRS, ADRs and screenshots
 ```
 
-Formatting logic never imports React, and components never call sql-formatter directly. All dialect-specific behaviour is declared in [`src/features/sql-formatter/dialects.ts`](src/features/sql-formatter/dialects.ts), and every formatting option is derived from one place, [`preferences.ts`](src/features/sql-formatter/preferences.ts).
+Formatting logic never imports React, and components never call `sql-formatter` directly. Dialect behaviour is declared in [`dialects.ts`](src/features/sql-formatter/dialects.ts), and every formatting option is derived from [`preferences.ts`](src/features/sql-formatter/preferences.ts).
 
-## Tech stack
+**Stack:** React 19, TypeScript (strict), Vite, Tailwind CSS 4, CodeMirror 6, `sql-formatter`, Lucide icons, JetBrains Mono and Inter self-hosted through Fontsource (no third-party requests), Vitest, Testing Library and oxlint. Database logos are from [Devicon](https://devicon.dev/) and [Iconify's logos set](https://icon-sets.iconify.design/logos/), and belong to their owners.
 
-- [React 19](https://react.dev/) and [TypeScript](https://www.typescriptlang.org/) (strict)
-- [Vite](https://vite.dev/)
-- [Tailwind CSS 4](https://tailwindcss.com/)
-- [CodeMirror 6](https://codemirror.net/) with [`@codemirror/lang-sql`](https://github.com/codemirror/lang-sql)
-- [sql-formatter](https://github.com/sql-formatter-org/sql-formatter)
-- [Lucide](https://lucide.dev/) icons
-- GitHub's native system font stack for the interface, and [JetBrains Mono](https://www.jetbrains.com/lp/mono/) for code, self-hosted through Fontsource so the app makes no third-party requests
-- [Vitest](https://vitest.dev/) and Testing Library, [oxlint](https://oxc.rs/docs/guide/usage/linter)
+## Development
 
-CodeMirror was chosen over Monaco because it gives a complete editing experience at a fraction of the bundle size, works well on mobile, and is straightforward to theme.
+| Command | What it does |
+| --- | --- |
+| `npm run dev` | Start the development server |
+| `npm test` | Run the tests once (Vitest) |
+| `npm run test:watch` | Run tests in watch mode |
+| `npm run lint` | Lint with oxlint (warnings fail the run) |
+| `npm run typecheck` | Type-check in strict mode |
+| `npm run build` | Type-check and build for production |
+| `npm run check` | Typecheck, lint, test and build, as CI does |
+
+The optional API lives in [`api/`](api/README.md) and has its own gate: `dotnet build` and `dotnet test` (Docker must be running).
+
+## Known limitations
+
+Querylet formats SQL with [sql-formatter](https://github.com/sql-formatter-org/sql-formatter) 15, which is a formatter and not a full parser for any dialect. Where a limitation is pinned by a test, it is in [`tests/format.test.ts`](tests/format.test.ts), so a library upgrade that changes the behaviour is noticed.
+
+- **Identifiers that are also keywords are cased like keywords.** A column named `month` becomes `MONTH` with uppercase keywords. This is harmless where identifiers are case-insensitive. **A SQL Server database with a case-sensitive collation can treat `MONTH` and `month` as different names**; if you use one, choose lowercase keywords or quote such identifiers.
+- **T-SQL table hints** such as `WITH (NOLOCK)` are laid out as if they started a `WITH` clause. The SQL is unchanged; only the layout looks odd.
+- **The T-SQL `OUTPUT` clause** is not recognised as a clause, so it stays on the line of the preceding expression and keeps its original case.
+- **PostgreSQL dollar-quoted bodies** (`$$ ... $$`), such as function bodies, are left exactly as written.
+- **Blank lines in the input are not preserved.** Querylet controls the spacing between statements instead.
+- **Right-aligned keywords are not offered.** The library's `tabularRight` style is deprecated.
+- **The statement count is approximate.** It counts semicolons (and `GO` in T-SQL) outside strings and comments, so T-SQL statements written without semicolons count as one.
+- **MySQL, MariaDB, SQLite, Oracle and Db2** were added after the first release and have fewer dedicated tests than PostgreSQL and T-SQL. Please report layout problems with the input, dialect and preferences.
+- Querylet does **not** validate or execute SQL. A query that formats successfully can still be invalid for your database.
+
+## Roadmap
+
+**Optional saving and sharing.** An API in [`api/`](api/README.md) (.NET 10) to save queries, organise them in collections and share them with a read-only link. Sign-in is with Google or GitHub only, with no sign-up form. The formatter keeps working without it.
+
+| Document | Status |
+| --- | --- |
+| [ADR-0007](docs/adr/0007-optional-api-for-saving-and-sharing.md): an optional API | Accepted |
+| [ADR-0008](docs/adr/0008-social-login-with-google-and-github.md): social login | Accepted |
+| [API constitution](.specify/memory/constitution.md) | 1.1.0 |
+| [Spec 001: API MVP](specs/001-api-mvp/spec.md) | Implemented in [`api/`](api/README.md); web app integration pending |
+
+Specs follow a spec-driven flow: constitution → specify → plan → tasks → implement.
 
 ## Contributing
 
-Contributions are welcome. Please read [CONTRIBUTING.md](CONTRIBUTING.md) before opening a pull request, and note that this project follows a [Code of Conduct](CODE_OF_CONDUCT.md).
+Contributions are welcome. Read [CONTRIBUTING.md](CONTRIBUTING.md) first, and note that this project follows a [Code of Conduct](CODE_OF_CONDUCT.md). For a larger change, open an issue so we can agree on the approach. Changes that affect architecture should add or supersede an [ADR](docs/adr/README.md).
 
 ## License
 
