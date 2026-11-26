@@ -1,4 +1,4 @@
-import { MSSQL, PostgreSQL, sql } from '@codemirror/lang-sql'
+import { MariaSQL, MSSQL, MySQL, PLSQL, PostgreSQL, SQLite, StandardSQL, sql, type SQLDialect } from '@codemirror/lang-sql'
 import { HighlightStyle, syntaxHighlighting, syntaxTree } from '@codemirror/language'
 import { RangeSetBuilder, StateEffect, StateField, type Extension } from '@codemirror/state'
 import {
@@ -11,8 +11,18 @@ import {
 import { tags as t } from '@lezer/highlight'
 import type { DialectId } from '../../features/sql-formatter/dialects'
 
+const EDITOR_DIALECTS: Record<DialectId, SQLDialect> = {
+  tsql: MSSQL,
+  postgresql: PostgreSQL,
+  mysql: MySQL,
+  mariadb: MariaSQL,
+  sqlite: SQLite,
+  oracle: PLSQL,
+  db2: StandardSQL,
+}
+
 export function sqlLanguage(dialect: DialectId): Extension {
-  return sql({ dialect: dialect === 'tsql' ? MSSQL : PostgreSQL, upperCaseKeywords: true })
+  return sql({ dialect: EDITOR_DIALECTS[dialect], upperCaseKeywords: true })
 }
 
 /** Colours come from CSS variables so one theme serves dark and light mode. */

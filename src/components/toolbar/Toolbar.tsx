@@ -1,22 +1,19 @@
-import { ArrowLeftRight, Check, Copy, Database, Download, LoaderCircle, Play, Trash2, Undo2 } from 'lucide-react'
-import { DIALECT_IDS, DIALECTS, type DialectId } from '../../features/sql-formatter/dialects'
+import type { ReactNode } from 'react'
+import { ArrowLeftRight, Check, Copy, Download, LoaderCircle, Play, Trash2, Undo2 } from 'lucide-react'
+import { DIALECT_IDS, DIALECTS } from '../../features/sql-formatter/dialects'
 import type { FormatPreferences } from '../../features/sql-formatter/preferences'
 import { MOD_KEY } from '../../lib/platform'
 import { cn } from '../../lib/cn'
 import { PreferencesPopover } from '../settings/PreferencesPopover'
 import { IconButton } from '../ui/Button'
-import { TOOL_BUTTON } from '../ui/buttonVariants'
+import { TOOLBAR_BUTTON as TOOL_BUTTON } from '../ui/buttonVariants'
 import { Kbd } from '../ui/Kbd'
+import { DialectIcon } from '../ui/DialectIcon'
 import { Menu } from '../ui/Menu'
 import { SegmentedControl } from '../ui/SegmentedControl'
 import { Tooltip } from '../ui/Tooltip'
 
 export type MobilePane = 'input' | 'output'
-
-const DIALECT_TINT: Record<DialectId, string> = {
-  postgresql: 'text-[#4f7cc4]',
-  tsql: 'text-[#d64b5f]',
-}
 
 interface ToolbarProps {
   formatting: boolean
@@ -38,44 +35,47 @@ interface ToolbarProps {
   isNarrow: boolean
   mobilePane: MobilePane
   onMobilePaneChange: (pane: MobilePane) => void
+  /** Save, My queries and Share. Rendered only by the app shell, so the toolbar stays account-agnostic. */
+  accountActions?: ReactNode
 }
 
 export function Toolbar(props: ToolbarProps) {
   const dialect = props.preferences.dialect
   return (
-    <div role="toolbar" aria-label="Query actions" className="flex shrink-0 flex-wrap items-center gap-2 px-3 py-3 sm:px-4">
+    <div role="toolbar" aria-label="Query actions" className="flex shrink-0 flex-wrap items-center gap-2.5 px-4 py-3.5 sm:px-5">
       <Menu
+        tall
         ariaLabel="SQL dialect"
         label={
           <>
-            <Database className={DIALECT_TINT[dialect]} />
+            <DialectIcon dialect={dialect} />
             <span className={cn(props.isNarrow && 'sr-only')}>{DIALECTS[dialect].label}</span>
           </>
         }
         items={DIALECT_IDS.map((id) => ({
           key: id,
           label: DIALECTS[id].label,
-          icon: <Database className={DIALECT_TINT[id]} />,
+          icon: <DialectIcon dialect={id} />,
           selected: id === dialect,
           onSelect: () => props.onPreferencesChange({ dialect: id }),
         }))}
       />
-      <span className="mx-1.5 hidden h-6 w-px bg-line sm:block" aria-hidden="true" />
-      <Tooltip label={<span className="inline-flex items-center gap-1">Format <Kbd>{MOD_KEY}</Kbd><Kbd>↵</Kbd></span>}>
+            <Tooltip label={<span className="inline-flex items-center gap-1">Format <Kbd>{MOD_KEY}</Kbd><Kbd>↵</Kbd></span>}>
         <button
           type="button"
           onClick={props.onFormat}
           disabled={!props.canFormat}
           aria-keyshortcuts="Control+Enter Meta+Enter"
-          className={cn(TOOL_BUTTON, 'min-w-[124px]')}
+          className={cn(TOOL_BUTTON, 'ql-format min-w-[140px] justify-center font-semibold')}
         >
-          {props.formatting ? <LoaderCircle className="animate-spin" aria-hidden="true" /> : <Play className="text-accent" aria-hidden="true" />}
+          {props.formatting ? <LoaderCircle className="animate-spin" aria-hidden="true" /> : <Play className="fill-current" aria-hidden="true" />}
           {props.formatting ? 'Formatting' : 'Format SQL'}
         </button>
       </Tooltip>
       <PreferencesPopover preferences={props.preferences} onChange={props.onPreferencesChange} compact={props.isNarrow} />
 
-      <div className="ml-auto flex items-center gap-2">
+      <div className="ml-auto flex flex-wrap items-center gap-2">
+        {props.accountActions}
         {props.isNarrow ? (
           <SegmentedControl
             label="Visible panel"
@@ -102,9 +102,11 @@ export function Toolbar(props: ToolbarProps) {
           </>
         ) : (
           <>
-            <IconButton label="Restore previous input" icon={<Undo2 />} onClick={props.onRestore} disabled={!props.canRestore} className="size-9 rounded-lg" />
-            <IconButton label="Use output as input" icon={<ArrowLeftRight />} onClick={props.onSwap} disabled={!props.canSwap} className="size-9 rounded-lg" />
-            <span className="mx-1 h-6 w-px bg-line" aria-hidden="true" />
+            <div role="group" aria-label="History" className="flex items-center gap-0.5 rounded-xl border border-line bg-btn p-1">
+              <IconButton label="Restore previous input" icon={<Undo2 />} onClick={props.onRestore} disabled={!props.canRestore} className="size-9 rounded-lg" />
+              <IconButton label="Use output as input" icon={<ArrowLeftRight />} onClick={props.onSwap} disabled={!props.canSwap} className="size-9 rounded-lg" />
+            </div>
+            <span className="mx-1 h-7 w-px bg-line" aria-hidden="true" />
             <Tooltip label={<>Copy <span className="ml-1 text-faint">{MOD_KEY} ⇧ C</span></>}>
               <button type="button" onClick={props.onCopy} disabled={!props.hasOutput} className={TOOL_BUTTON}>
                 {props.copied ? <Check className="ql-pop text-success" aria-hidden="true" /> : <Copy aria-hidden="true" />}

@@ -8,6 +8,7 @@ import { cn } from '../../lib/cn'
 import { MOD_KEY } from '../../lib/platform'
 import { Button } from '../ui/Button'
 import { Kbd } from '../ui/Kbd'
+import { PaneFooter } from './PaneFooter'
 import { PanelHeader } from './PanelHeader'
 import { SqlEditor } from './SqlEditor'
 
@@ -52,7 +53,7 @@ export function OutputPanel(props: OutputPanelProps) {
     <section
       aria-labelledby="output-title"
       className={cn(
-        'ql-code flex min-h-0 min-w-0 flex-1 flex-col overflow-hidden rounded-xl',
+        'ql-code ql-result flex min-h-0 min-w-0 flex-1 flex-col overflow-hidden rounded-2xl border border-line',
         props.hidden && 'hidden',
       )}
     >
@@ -61,7 +62,10 @@ export function OutputPanel(props: OutputPanelProps) {
         id="output-title"
         meta={hasOutput && !showError ? `${lines} ${lines === 1 ? 'line' : 'lines'}` : undefined}
       >
-        <span role="status" className={cn('mr-3 inline-flex items-center gap-1.5 text-sm [&_svg]:size-4', props.status === 'formatted' ? 'text-success' : 'text-muted')}>
+        <span role="status" className={cn(
+          'inline-flex h-8 items-center gap-1.5 rounded-full border px-3 text-sm [&_svg]:size-4',
+          props.status === 'formatted' ? 'border-success/30 bg-success/15 font-medium text-success' : 'border-line bg-black/10 text-muted',
+        )}>
           <span key={props.status} className="ql-pop inline-flex">
             {status.icon}
           </span>
@@ -96,6 +100,7 @@ export function OutputPanel(props: OutputPanelProps) {
           <EmptyState status={props.status} onFormat={props.onFormat} />
         )}
       </div>
+      <PaneFooter dialect={props.dialect} />
     </section>
   )
 }

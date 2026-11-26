@@ -37,12 +37,13 @@ export function scanSql(sql: string, dialectId: DialectId): Segment[] {
     let end = -1
     let kind: SegmentKind = 'code'
 
-    if (ch === '-' && next === '-') {
+    if ((ch === '-' && next === '-') || (ch === '#' && dialect.hashComments)) {
       kind = 'comment'
       const newline = sql.indexOf('\n', i)
       end = newline === -1 ? length : newline
     } else if (ch === '/' && next === '*') {
-      // Both SQL Server and PostgreSQL allow nested block comments.
+      // Nested block comments are only valid in some dialects, but treating
+      // them as nested is harmless for the checks that use this scanner.
       kind = 'comment'
       let depth = 0
       let j = i
@@ -63,13 +64,15 @@ export function scanSql(sql: string, dialectId: DialectId): Segment[] {
       kind = 'string'
       const prev = sql[i - 1]
       const isEscapeString =
-        dialect.escapeStrings &&
-        (prev === 'E' || prev === 'e') &&
-        !IDENT_CHAR.test(sql[i - 2] ?? '')
+        dialect.backslashStrings ||
+        (dialect.escapeStrings && (prev === 'E' || prev === 'e') && !IDENT_CHAR.test(sql[i - 2] ?? ''))
       end = scanQuoted(sql, i, "'", isEscapeString)
     } else if (ch === '"') {
       kind = 'quoted-identifier'
       end = scanQuoted(sql, i, '"', false)
+    } else if (ch === '`' && dialect.backtickIdentifiers) {
+      kind = 'quoted-identifier'
+      end = scanQuoted(sql, i, '`', false)
     } else if (ch === '[' && dialect.bracketIdentifiers) {
       kind = 'quoted-identifier'
       end = scanQuoted(sql, i, ']', false)

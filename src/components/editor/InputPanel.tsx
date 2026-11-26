@@ -4,6 +4,7 @@ import type { DialectId } from '../../features/sql-formatter/dialects'
 import type { QueryExample } from '../../features/query-examples/examples'
 import type { QueryStatistics } from '../../features/query-statistics/statistics'
 import { cn } from '../../lib/cn'
+import { PaneFooter } from './PaneFooter'
 import { PanelHeader } from './PanelHeader'
 import { SampleMenu } from './SampleMenu'
 import { SqlEditor, type SqlEditorHandle } from './SqlEditor'
@@ -25,7 +26,7 @@ export function InputPanel(props: InputPanelProps) {
     <section
       aria-labelledby="input-title"
       className={cn(
-        'ql-code flex min-h-0 min-w-0 flex-1 flex-col overflow-hidden rounded-xl',
+        'ql-code flex min-h-0 min-w-0 flex-1 flex-col overflow-hidden rounded-2xl border border-line',
         props.hidden && 'hidden',
       )}
     >
@@ -45,6 +46,7 @@ export function InputPanel(props: InputPanelProps) {
           wrap
         />
       </div>
+      <PaneFooter dialect={props.dialect} />
     </section>
   )
 }

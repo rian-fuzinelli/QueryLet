@@ -7,6 +7,8 @@ import { Header } from '../components/layout/Header'
 import { Footer } from '../components/layout/Footer'
 import { Toolbar, type MobilePane } from '../components/toolbar/Toolbar'
 import { Toast } from '../components/ui/Toast'
+import { AccountProvider } from '../features/account/useAccount'
+import { AccountActions } from './AccountActions'
 import { useToast } from '../hooks/useToast'
 import { useMediaQuery } from '../hooks/useMediaQuery'
 import { useTheme } from '../hooks/useTheme'
@@ -18,12 +20,22 @@ import { isMac, MOD_KEY } from '../lib/platform'
 const CLEAR_CONFIRM_MS = 3000
 
 export function App() {
+  return (
+    <AccountProvider>
+      <Formatter />
+    </AccountProvider>
+  )
+}
+
+function Formatter() {
   const workspace = useWorkspace()
   const { theme, toggle: toggleTheme } = useTheme()
   const isNarrow = useMediaQuery('(max-width: 767px)')
   const [mobilePane, setMobilePane] = useState<MobilePane>('input')
   const [copied, setCopied] = useState(false)
   const [clearArmed, setClearArmed] = useState(false)
+  // Bumped when the editor is cleared or replaced by unrelated text, so a saved query is no longer "open".
+  const [detachKey, setDetachKey] = useState(0)
   const { toast, showToast } = useToast()
   const inputEditorRef = useRef<SqlEditorHandle>(null)
 
@@ -74,6 +86,7 @@ export function App() {
       return
     }
     setClearArmed(false)
+    setDetachKey((key) => key + 1)
     clear()
     showToast('Input cleared. Use restore to bring it back.')
     inputEditorRef.current?.focus()
@@ -145,7 +158,10 @@ export function App() {
         canRestore={workspace.previousInput !== null}
         onRestore={workspace.restore}
         canSwap={output !== '' && output !== input}
-        onSwap={workspace.moveOutputToInput}
+        onSwap={() => {
+          workspace.moveOutputToInput()
+          setDetachKey((key) => key + 1)
+        }}
         hasOutput={output !== ''}
         copied={copied}
         onCopy={() => void handleCopy()}
@@ -156,8 +172,21 @@ export function App() {
         isNarrow={isNarrow}
         mobilePane={mobilePane}
         onMobilePaneChange={setMobilePane}
+        accountActions={
+          <AccountActions
+            sql={input}
+            preferences={workspace.preferences}
+            onLoadQuery={(query) => {
+              workspace.loadQuery(query)
+              if (isNarrow) setMobilePane('output')
+              showToast(`Opened “${query.title}”`)
+            }}
+            detachKey={detachKey}
+            showToast={showToast}
+          />
+        }
       />
-      <main className="flex min-h-0 flex-1 gap-1.5 px-3 sm:px-4">
+      <main className="flex min-h-0 flex-1 gap-3 px-4 pb-1 sm:px-5">
         <InputPanel
           hidden={!showInput}
           editorRef={inputEditorRef}
@@ -166,6 +195,7 @@ export function App() {
           dialect={workspace.preferences.dialect}
           onLoadExample={(example) => {
             workspace.loadExample(example)
+            setDetachKey((key) => key + 1)
             if (isNarrow) setMobilePane('output')
             showToast(`Loaded “${example.title}”`)
           }}

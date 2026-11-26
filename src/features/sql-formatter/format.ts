@@ -1,4 +1,4 @@
-import { formatDialect, postgresql, transactsql, type DialectOptions } from 'sql-formatter'
+import { db2, formatDialect, mariadb, mysql, plsql, postgresql, sqlite, transactsql, type DialectOptions } from 'sql-formatter'
 import { canonicalize } from '../../lib/sqlScanner'
 import { splitBatches } from './batches'
 import { DIALECTS, type DialectId } from './dialects'
@@ -25,9 +25,17 @@ export type FormatResult =
     }
   | { ok: false; error: FormatError }
 
-// Importing only the two dialect definitions keeps the other sql-formatter
-// dialects out of the bundle.
-const FORMATTER_DIALECTS: Record<DialectId, DialectOptions> = { tsql: transactsql, postgresql }
+// Importing only the supported dialect definitions keeps the other
+// sql-formatter dialects out of the bundle.
+const FORMATTER_DIALECTS: Record<DialectId, DialectOptions> = {
+  tsql: transactsql,
+  postgresql,
+  mysql,
+  mariadb,
+  sqlite,
+  oracle: plsql,
+  db2,
+}
 
 export const CONTENT_CHANGED_WARNING =
   'The formatted SQL differs from the input in more than whitespace and letter case. Review it before using it.'

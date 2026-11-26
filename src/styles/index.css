@@ -56,19 +56,19 @@
 :root[data-theme='dark'] {
   color-scheme: dark;
 
-  --ql-bg: #111015;
-  --ql-panel: #17161c;
-  --ql-raised: #1b1a21;
-  --ql-btn: #1f1e25;
-  --ql-btn-hover: #28262f;
-  --ql-hover: #1e1d24;
-  --ql-border: #2c2a33;
-  --ql-border-muted: #232129;
-  --ql-border-strong: #3b3943;
+  --ql-bg: #0b101a;
+  --ql-panel: #101623;
+  --ql-raised: #111827;
+  --ql-btn: #131a29;
+  --ql-btn-hover: #1b2438;
+  --ql-hover: #151d2e;
+  --ql-border: #222d42;
+  --ql-border-muted: #192233;
+  --ql-border-strong: #33415c;
   --ql-text: #eceaf1;
-  --ql-text-muted: #9c99a7;
-  --ql-text-faint: #6f6c79;
-  --ql-accent: #9384ff;
+  --ql-text-muted: #9aa5bb;
+  --ql-text-faint: #66728a;
+  --ql-accent: #8f86ff;
   --ql-accent-hover: #a99dff;
   --ql-accent-ink: #120f24;
   --ql-accent-soft: rgb(147 132 255 / 0.14);
@@ -100,15 +100,15 @@
 .ql-code {
   color-scheme: dark;
 
-  --ql-bg: #1c1b21;
-  --ql-panel: #1c1b21;
-  --ql-raised: #25242b;
-  --ql-btn: #25242b;
-  --ql-btn-hover: #2f2d36;
-  --ql-hover: #25242b;
-  --ql-border: #2e2d35;
-  --ql-border-muted: #26252c;
-  --ql-border-strong: #3d3b45;
+  --ql-bg: #1a1e2a;
+  --ql-panel: #1a1e2a;
+  --ql-raised: #232838;
+  --ql-btn: #232838;
+  --ql-btn-hover: #2c3246;
+  --ql-hover: #232838;
+  --ql-border: #2a3042;
+  --ql-border-muted: #222839;
+  --ql-border-strong: #3a4258;
   --ql-text: #f1eff6;
   --ql-text-muted: #a3a0ad;
   --ql-text-faint: #6c6a75;
@@ -135,6 +135,47 @@
 
   background: var(--ql-bg);
   color: var(--ql-text);
+}
+
+/* The formatted pane: same dark code surface, tinted teal so "result" reads at a glance. */
+.ql-result {
+  --ql-bg: #0a2629;
+  --ql-panel: #0a2629;
+  --ql-raised: #0f3236;
+  --ql-btn: #0f3236;
+  --ql-btn-hover: #14403f;
+  --ql-border: #164247;
+  --ql-border-muted: #123a3e;
+  --ql-border-strong: #1f5558;
+  --ql-text-faint: #5f8a8b;
+  --ql-text-muted: #8fb5b4;
+  --ql-active-line: rgb(120 255 220 / 0.045);
+  --ql-selection: rgb(80 220 190 / 0.25);
+  --syn-keyword: #ffa27a;
+  --syn-comment: #6f9a98;
+  box-shadow: inset 0 1px 0 rgb(120 255 220 / 0.06);
+}
+
+/* The one primary action: a gradient from the brand violet to blue. */
+.ql-format {
+  color: #fff;
+  border: 1px solid rgb(255 255 255 / 0.16);
+  background: linear-gradient(120deg, #7c6cf5 0%, #4a8dff 60%, #2fc4d6 100%);
+  box-shadow: 0 1px 0 rgb(255 255 255 / 0.25) inset, 0 8px 22px -10px #4a8dff;
+  transition: filter 150ms, box-shadow 150ms, transform 100ms;
+}
+.ql-format:hover:not(:disabled) {
+  filter: brightness(1.08) saturate(1.05);
+  box-shadow: 0 1px 0 rgb(255 255 255 / 0.3) inset, 0 10px 28px -8px #4a8dff;
+}
+.ql-format:active:not(:disabled) {
+  transform: translateY(1px);
+}
+.ql-format:disabled {
+  background: var(--ql-btn);
+  color: var(--ql-text-faint);
+  border-color: var(--ql-border);
+  box-shadow: none;
 }
 
 @theme inline {

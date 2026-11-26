@@ -130,6 +130,17 @@ export function useWorkspace() {
     [preferences, replaceInput, runFormat, updatePreferences],
   )
 
+  /** Puts a saved query into the editor with the dialect and preferences it was saved with. */
+  const loadQuery = useCallback(
+    (query: { sql: string; dialect: FormatPreferences['dialect']; preferences: Omit<FormatPreferences, 'dialect'> }) => {
+      const next: FormatPreferences = { ...query.preferences, dialect: query.dialect }
+      replaceInput(query.sql)
+      updatePreferences(next)
+      void runFormat(query.sql, next)
+    },
+    [replaceInput, runFormat, updatePreferences],
+  )
+
   const status: FormatStatus = useMemo(() => {
     if (formatting) return 'formatting'
     if (input.trim() === '') return 'empty'
@@ -162,5 +173,6 @@ export function useWorkspace() {
     restore,
     moveOutputToInput,
     loadExample,
+    loadQuery,
   }
 }

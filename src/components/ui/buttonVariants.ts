@@ -11,3 +11,6 @@ export const BUTTON_VARIANTS: Record<ButtonVariant, string> = {
 
 /** The bordered, icon-and-label buttons of the toolbars. */
 export const TOOL_BUTTON = `inline-flex h-9 shrink-0 items-center gap-2 rounded-lg px-3 text-sm [&_svg]:size-4 ${BUTTON_VARIANTS.default}`
+
+/** Toolbar buttons of the formatter page: a little taller than the project page's. */
+export const TOOLBAR_BUTTON = `inline-flex h-11 shrink-0 items-center gap-2 rounded-xl px-3.5 text-sm [&_svg]:size-4 ${BUTTON_VARIANTS.default}`

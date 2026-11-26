@@ -61,4 +61,23 @@ GO
 update dbo.Orders set Status = 'archived' output inserted.OrderId where CreatedAt < dateadd(year, -2, sysutcdatetime());
 GO`,
   },
+  {
+    id: 'mysql',
+    title: 'MySQL upsert with backticks',
+    dialect: 'mysql',
+    sql: `insert into \`order items\` (\`order_id\`,\`sku\`,\`qty\`) values (1,'A-100',2),(1,'B-200',1) on duplicate key update \`qty\`=\`qty\`+values(\`qty\`); # restock check
+select \`sku\`,sum(\`qty\`) as total from \`order items\` group by \`sku\` having total>1 limit 10;`,
+  },
+  {
+    id: 'sqlite',
+    title: 'SQLite window function',
+    dialect: 'sqlite',
+    sql: "select id,name,score,rank() over (partition by team order by score desc) as pos from players where score is not null order by team,pos;",
+  },
+  {
+    id: 'oracle',
+    title: 'Oracle hierarchical query',
+    dialect: 'oracle',
+    sql: "select employee_id,last_name,level from employees start with manager_id is null connect by prior employee_id=manager_id order siblings by last_name fetch first 20 rows only;",
+  },
 ]

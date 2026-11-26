@@ -1,4 +1,4 @@
-import { ArrowRight, Code2, Layers, Moon, Play, ShieldCheck, Sun, Zap } from 'lucide-react'
+import { ArrowRight, Code2, Layers, Play, ShieldCheck, Zap } from 'lucide-react'
 import { Footer } from '../components/layout/Footer'
 import { GitHubMark, Wordmark } from '../components/layout/Logo'
 import { BUTTON_VARIANTS } from '../components/ui/buttonVariants'
@@ -12,7 +12,7 @@ import { HERO_SQL } from './sample'
 const FEATURES = [
   { title: 'Fast & Lightweight', icon: Zap, body: 'Works instantly in your browser.' },
   { title: 'Privacy Friendly', icon: ShieldCheck, body: 'Your data stays on your device.' },
-  { title: 'Supports SQL Server and PostgreSQL', icon: Layers, body: 'Dialect-aware rules for each.' },
+  { title: 'Seven SQL dialects', icon: Layers, body: 'PostgreSQL, MySQL, MariaDB, SQLite, SQL Server, Oracle and Db2.' },
   { title: 'Open Source', icon: Code2, body: 'Contribute and make it better.' },
 ]
 
@@ -37,19 +37,11 @@ export function Landing() {
               GitHub
             </a>
           </nav>
-          <button
-            type="button"
-            onClick={toggle}
-            aria-label={theme === 'dark' ? 'Switch to light theme' : 'Switch to dark theme'}
-            className="ml-auto grid size-10 place-items-center rounded-lg text-muted transition-colors hover:bg-btn-hover hover:text-fg md:ml-1 [&_svg]:size-[18px]"
-          >
-            {theme === 'dark' ? <Sun /> : <Moon />}
-          </button>
           <a
             href={REPOSITORY_URL}
             target="_blank"
             rel="noreferrer"
-            className={cn('ml-2 hidden h-10 items-center gap-2 rounded-lg px-3.5 text-[15px] sm:inline-flex', BUTTON_VARIANTS.primary)}
+            className={cn('ml-auto md:ml-2 hidden h-10 items-center gap-2 rounded-lg px-3.5 text-[15px] sm:inline-flex', BUTTON_VARIANTS.primary)}
           >
             View on GitHub
             <ArrowRight className="size-4" aria-hidden="true" />
@@ -60,18 +52,18 @@ export function Landing() {
       <main>
         <div className={cn(frame, 'px-5 sm:px-10')}>
           {/* Hero */}
-          <section className="grid items-center gap-10 pb-10 [&>*]:min-w-0 pt-12 sm:pt-14 lg:grid-cols-[1.1fr_1fr] lg:gap-6">
+          <section className="grid items-center gap-10 pb-8 [&>*]:min-w-0 pt-10 sm:pt-12 lg:grid-cols-[1.1fr_1fr] lg:gap-6">
             <div className="ql-rise">
               <p className="flex items-center gap-4 font-mono text-[17px] text-accent">
                 <span className="shrink-0">&lt; open source /&gt;</span>
                 <span aria-hidden="true" className="h-px max-w-[26rem] flex-1 bg-accent/35" />
               </p>
-              <h1 className="mt-5 text-[clamp(3.25rem,8.4vw,6.5rem)] font-extrabold leading-[0.93] tracking-[-0.05em] text-fg">
+              <h1 className="mt-5 text-[clamp(3.25rem,6.2vw,5.95rem)] font-extrabold leading-[0.93] tracking-[-0.05em] text-fg">
                 Make SQL
                 <br />
                 readable.
               </h1>
-              <p className="mt-8 max-w-[34rem] text-[clamp(1.125rem,1.7vw,1.375rem)] leading-snug text-muted">
+              <p className="mt-6 max-w-[34rem] text-[clamp(1.125rem,1.5vw,1.3rem)] leading-snug text-muted">
                 A lightweight, open-source SQL formatter for developers. Format, organize and work with your queries with ease.
               </p>
               <div className="mt-8 flex flex-wrap items-center gap-3">
@@ -133,7 +125,7 @@ export function Landing() {
 /** The messy query on a tilted card, a spark, and a line that wraps around it. */
 function HeroArt() {
   return (
-    <div aria-hidden="true" className="relative mx-auto w-full max-w-[36rem] py-6 lg:py-10">
+    <div aria-hidden="true" className="relative mx-auto w-full max-w-[36rem] py-4 lg:py-6">
       <svg viewBox="0 0 600 440" className="pointer-events-none absolute inset-0 size-full overflow-visible" fill="none">
         <path
           className="ql-draw"

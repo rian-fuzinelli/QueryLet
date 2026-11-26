@@ -1,9 +1,9 @@
-import { Check, CircleAlert, CircleCheck, Copy, Database, Download, LoaderCircle, Moon, Play, Settings, SlidersHorizontal, Sun, Trash2 } from 'lucide-react'
+import { Check, CircleAlert, CircleCheck, Copy, Download, LoaderCircle, Moon, Play, Settings, SlidersHorizontal, Sun, Trash2 } from 'lucide-react'
 import { useCallback, useEffect, useRef, useState, type ReactNode, type UIEvent } from 'react'
 import { BUTTON_VARIANTS, TOOL_BUTTON } from '../components/ui/buttonVariants'
 import { GitHubMark, Wordmark } from '../components/layout/Logo'
 import { APP_PATH, REPOSITORY_URL } from '../config'
-import { DIALECT_IDS, DIALECTS, type DialectId } from '../features/sql-formatter/dialects'
+import { DIALECT_IDS, DIALECTS } from '../features/sql-formatter/dialects'
 import { createFormatClient, type FormatClient } from '../features/sql-formatter/formatClient'
 import { DEFAULT_PREFERENCES, type FormatPreferences, type Indentation, type KeywordCase } from '../features/sql-formatter/preferences'
 import type { Theme } from '../hooks/useTheme'
@@ -11,6 +11,7 @@ import { copyText } from '../lib/clipboard'
 import { cn } from '../lib/cn'
 import { downloadTextFile, sqlFilename } from '../lib/download'
 import { isMac } from '../lib/platform'
+import { DialectIcon } from '../components/ui/DialectIcon'
 import { Menu } from '../components/ui/Menu'
 import { highlightSql } from './highlight'
 import { PLAYGROUND_SQL } from './sample'
@@ -19,11 +20,6 @@ type Status = 'formatting' | 'formatted' | 'stale' | 'error' | 'empty'
 
 const LINE_HEIGHT = 24
 const toolButton = TOOL_BUTTON
-
-const DIALECT_TINT: Record<DialectId, string> = {
-  postgresql: 'text-[#4f7cc4]',
-  tsql: 'text-[#d64b5f]',
-}
 
 /**
  * A small working formatter on the project page: same engine and preferences
@@ -140,7 +136,7 @@ export function Playground({ theme, onToggleTheme }: { theme: Theme; onToggleThe
         <Menu
           label={
             <>
-              <Database className={DIALECT_TINT[preferences.dialect]} />
+              <DialectIcon dialect={preferences.dialect} />
               {DIALECTS[preferences.dialect].label}
             </>
           }
@@ -148,7 +144,7 @@ export function Playground({ theme, onToggleTheme }: { theme: Theme; onToggleThe
           items={DIALECT_IDS.map((id) => ({
             key: id,
             label: DIALECTS[id].label,
-            icon: <Database className={DIALECT_TINT[id]} />,
+            icon: <DialectIcon dialect={id} />,
             selected: id === preferences.dialect,
             onSelect: () => updatePreferences({ dialect: id }),
           }))}

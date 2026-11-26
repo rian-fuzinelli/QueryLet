@@ -2,7 +2,7 @@
  * Everything that differs between the supported dialects lives here, so the
  * rest of the app can stay dialect-agnostic.
  */
-export type DialectId = 'tsql' | 'postgresql'
+export type DialectId = 'tsql' | 'postgresql' | 'mysql' | 'mariadb' | 'sqlite' | 'oracle' | 'db2'
 
 export interface DialectDefinition {
   id: DialectId
@@ -16,20 +16,17 @@ export interface DialectDefinition {
   dollarQuotedStrings: boolean
   /** Backslash escapes inside `E'...'` strings. */
   escapeStrings: boolean
+  /** Backticks delimit identifiers: `` `order details` ``. */
+  backtickIdentifiers: boolean
+  /** `#` starts a line comment. */
+  hashComments: boolean
+  /** A backslash escapes the next character in every `'...'` string. */
+  backslashStrings: boolean
   /** `GO` on its own line separates batches (a client command, not SQL). */
   batchSeparator: boolean
 }
 
 export const DIALECTS: Record<DialectId, DialectDefinition> = {
-  tsql: {
-    id: 'tsql',
-    label: 'SQL Server (T-SQL)',
-    shortLabel: 'T-SQL',
-    bracketIdentifiers: true,
-    dollarQuotedStrings: false,
-    escapeStrings: false,
-    batchSeparator: true,
-  },
   postgresql: {
     id: 'postgresql',
     label: 'PostgreSQL',
@@ -37,6 +34,81 @@ export const DIALECTS: Record<DialectId, DialectDefinition> = {
     bracketIdentifiers: false,
     dollarQuotedStrings: true,
     escapeStrings: true,
+    backtickIdentifiers: false,
+    hashComments: false,
+    backslashStrings: false,
+    batchSeparator: false,
+  },
+  mysql: {
+    id: 'mysql',
+    label: 'MySQL',
+    shortLabel: 'MySQL',
+    bracketIdentifiers: false,
+    dollarQuotedStrings: false,
+    escapeStrings: false,
+    backtickIdentifiers: true,
+    hashComments: true,
+    backslashStrings: true,
+    batchSeparator: false,
+  },
+  mariadb: {
+    id: 'mariadb',
+    label: 'MariaDB',
+    shortLabel: 'MariaDB',
+    bracketIdentifiers: false,
+    dollarQuotedStrings: false,
+    escapeStrings: false,
+    backtickIdentifiers: true,
+    hashComments: true,
+    backslashStrings: true,
+    batchSeparator: false,
+  },
+  sqlite: {
+    id: 'sqlite',
+    label: 'SQLite',
+    shortLabel: 'SQLite',
+    bracketIdentifiers: true,
+    dollarQuotedStrings: false,
+    escapeStrings: false,
+    backtickIdentifiers: true,
+    hashComments: false,
+    backslashStrings: false,
+    batchSeparator: false,
+  },
+  tsql: {
+    id: 'tsql',
+    label: 'SQL Server (T-SQL)',
+    shortLabel: 'T-SQL',
+    bracketIdentifiers: true,
+    dollarQuotedStrings: false,
+    escapeStrings: false,
+    backtickIdentifiers: false,
+    hashComments: false,
+    backslashStrings: false,
+    batchSeparator: true,
+  },
+  oracle: {
+    id: 'oracle',
+    label: 'Oracle (PL/SQL)',
+    shortLabel: 'Oracle',
+    bracketIdentifiers: false,
+    dollarQuotedStrings: false,
+    escapeStrings: false,
+    backtickIdentifiers: false,
+    hashComments: false,
+    backslashStrings: false,
+    batchSeparator: false,
+  },
+  db2: {
+    id: 'db2',
+    label: 'IBM Db2',
+    shortLabel: 'Db2',
+    bracketIdentifiers: false,
+    dollarQuotedStrings: false,
+    escapeStrings: false,
+    backtickIdentifiers: false,
+    hashComments: false,
+    backslashStrings: false,
     batchSeparator: false,
   },
 }
