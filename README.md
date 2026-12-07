@@ -1,4 +1,3 @@
-
 <p align="center">
   <img src="public/favicon.svg" width="48" height="48" alt="" />
 </p>
