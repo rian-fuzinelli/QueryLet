@@ -14,6 +14,8 @@
 
 ![Querylet formatting a PostgreSQL query in dark mode](docs/screenshots/workspace-dark.png)
 
+**[Open Querylet](https://rian-fuzinelli.github.io/QueryLet/)** and format a query. Nothing to install.
+
 ## Contents
 
 - [Overview](#overview)
@@ -42,9 +44,9 @@ It formats SQL. It does not run queries or validate them against a database.
 | Feature | Sends data? |
 | --- | --- |
 | Formatting, preferences, samples, copy, download, draft | **No.** Everything stays in your browser |
-| Saving, sharing and collections *(planned)* | **Only when you choose to.** Signing in with Google or GitHub, then pressing Save or Share, sends that query to the Querylet API |
+| Saving, sharing and collections *(self-hosted API only)* | **Only when you choose to.** Signing in with Google or GitHub, then pressing Save or Share, sends that query to the Querylet API |
 
-Saving and sharing are built in the API but not yet in the web app (spec 002). See [Roadmap](#roadmap).
+The public site is the formatter alone: it has no sign-in, and saving and sharing are off. They work when you run the [API](api/README.md) yourself.
 
 ## Features
 
@@ -103,6 +105,8 @@ To build static files you can host anywhere:
 npm run build     # outputs to dist/
 npm run preview   # serves the production build locally
 ```
+
+The site at [rian-fuzinelli.github.io/QueryLet](https://rian-fuzinelli.github.io/QueryLet/) is deployed by CI from `main`, once every check passes. It is built with `VITE_ACCOUNTS=off`, which leaves out sign-in and saving.
 
 ## Usage
 
@@ -207,7 +211,7 @@ Querylet formats SQL with [sql-formatter](https://github.com/sql-formatter-org/s
 | [ADR-0007](docs/adr/0007-optional-api-for-saving-and-sharing.md): an optional API | Accepted |
 | [ADR-0008](docs/adr/0008-social-login-with-google-and-github.md): social login | Accepted |
 | [API constitution](.specify/memory/constitution.md) | 1.1.0 |
-| [Spec 001: API MVP](specs/001-api-mvp/spec.md) | Implemented in [`api/`](api/README.md); web app integration pending |
+| [Spec 001: API MVP](specs/001-api-mvp/spec.md) | Implemented in [`api/`](api/README.md); web app integration in [spec 002](specs/002-web-integration/spec.md) |
 
 Specs follow a spec-driven flow: constitution → specify → plan → tasks → implement.
 

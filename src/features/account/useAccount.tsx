@@ -1,8 +1,10 @@
 import { createContext, useCallback, useContext, useEffect, useMemo, useState, type ReactNode } from 'react'
+import { accountsEnabled } from '../../config'
 import { getMe, signInUrl, signOut as apiSignOut } from '../api/client'
 import type { Account, AuthProvider } from '../api/types'
 
-export type AccountStatus = 'loading' | 'signedOut' | 'signedIn' | 'unavailable'
+/** `disabled`: this build has no API, so nothing about accounts is shown or requested. */
+export type AccountStatus = 'disabled' | 'loading' | 'signedOut' | 'signedIn' | 'unavailable'
 
 export interface AccountContextValue {
   status: AccountStatus
@@ -20,7 +22,7 @@ export interface AccountContextValue {
 const AccountContext = createContext<AccountContextValue | null>(null)
 
 export function AccountProvider({ children }: { children: ReactNode }) {
-  const [status, setStatus] = useState<AccountStatus>('loading')
+  const [status, setStatus] = useState<AccountStatus>(() => (accountsEnabled() ? 'loading' : 'disabled'))
   const [account, setAccount] = useState<Account | undefined>(undefined)
 
   const refresh = useCallback(async () => {
@@ -38,6 +40,7 @@ export function AccountProvider({ children }: { children: ReactNode }) {
   }, [])
 
   useEffect(() => {
+    if (!accountsEnabled()) return
     let cancelled = false
     void getMe().then((result) => {
       if (cancelled) return

@@ -34,7 +34,7 @@ npm run check   # typecheck, lint, test and build
 ## Commits and pull requests
 
 - Keep pull requests focused on one change.
-- Write commit messages in the imperative mood ("Add tabs option", not "Added tabs option").
+- Use [Conventional Commits](https://www.conventionalcommits.org/) in the imperative mood ("feat: add tabs option", not "Added tabs option").
 - Describe what changed and why, and include before/after screenshots for UI changes.
 
 By contributing, you agree that your contributions will be licensed under the [MIT License](LICENSE).

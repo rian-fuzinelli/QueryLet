@@ -42,7 +42,10 @@ beforeEach(() => {
   vi.resetAllMocks()
   window.history.replaceState(null, '', '/')
 })
-afterEach(cleanup)
+afterEach(() => {
+  cleanup()
+  vi.unstubAllEnvs()
+})
 
 describe('account states', () => {
   it('renders nothing while loading', () => {
@@ -85,6 +88,14 @@ describe('account states', () => {
     expect(button).toBeDisabled()
     expect(button).toHaveAttribute('title', 'Sign-in is unavailable right now')
     expect(screen.getByTestId('status')).toHaveTextContent('unavailable')
+  })
+
+  it('shows nothing and never calls the API when accounts are off', () => {
+    vi.stubEnv('VITE_ACCOUNTS', 'off')
+    renderMenu()
+    expect(screen.getByTestId('status')).toHaveTextContent('disabled')
+    expect(screen.queryByRole('button', { name: /sign in/i })).toBeNull()
+    expect(mocked.getMe).not.toHaveBeenCalled()
   })
 
   it('calls getMe once on mount', async () => {

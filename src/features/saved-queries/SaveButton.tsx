@@ -25,7 +25,7 @@ export function SaveButton({ sql, dialect, preferences, openQuery, onSaved, onRe
   const trigger = useRef<HTMLButtonElement>(null)
   const empty = sql.trim().length === 0
 
-  if (status === 'loading' || status === 'unavailable') return null
+  if (status === 'disabled' || status === 'loading' || status === 'unavailable') return null
 
   const close = () => {
     setDialog(null)

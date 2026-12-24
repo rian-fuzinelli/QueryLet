@@ -18,6 +18,8 @@ function shareRouteRewrite(): Plugin {
 }
 
 export default defineConfig({
+  // Relative asset paths, so the build works at a domain root or in a sub-folder (GitHub Pages).
+  base: './',
   plugins: [react(), tailwindcss(), shareRouteRewrite()],
   worker: { format: 'es' },
   // React plus CodeMirror's SQL support is ~200 kB gzipped; that is the floor

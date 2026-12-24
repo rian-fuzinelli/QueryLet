@@ -41,6 +41,7 @@ export function AccountMenu() {
   const close = useCallback(() => setOpen(false), [])
   useDismiss(root, open, close)
 
+  if (status === 'disabled') return null
   if (status === 'loading') return <span aria-hidden="true" className="inline-block h-10 w-28" />
 
   const noticeEl = notice && (
