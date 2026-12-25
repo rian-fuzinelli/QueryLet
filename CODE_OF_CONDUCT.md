@@ -34,7 +34,7 @@ This Code of Conduct applies within all project spaces, and also applies when an
 
 ## Reporting
 
-Instances of abusive, harassing or otherwise unacceptable behaviour may be reported privately to the project maintainer through the contact details on their GitHub profile ([@rian-fuzinelli](https://github.com/rian-fuzinelli)). All reports will be reviewed and investigated promptly and fairly, and the privacy of the reporter will be respected.
+Instances of abusive, harassing or otherwise unacceptable behaviour may be reported privately to the project maintainer through the contact details on their GitHub profile ([@rianfuzinelli](https://github.com/rianfuzinelli)). All reports will be reviewed and investigated promptly and fairly, and the privacy of the reporter will be respected.
 
 Maintainers will follow these steps in determining consequences: a private written **correction** for minor issues; a **warning** with consequences for continued behaviour; a **temporary ban** for serious or sustained violations; and a **permanent ban** for a pattern of violations or harassment.
 
