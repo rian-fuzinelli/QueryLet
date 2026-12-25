@@ -44,7 +44,7 @@
     "vite": "^8.3.6",
     "vitest": "^5.1.1"
   },
-  "description": "Make SQL readable. A local-first SQL formatter for SQL Server (T-SQL) and PostgreSQL.",
+  "description": "Make SQL readable. A local-first SQL formatter for seven dialects, including PostgreSQL, SQL Server, MySQL and Oracle.",
   "license": "MIT",
   "repository": {
     "type": "git",
