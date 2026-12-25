@@ -9,9 +9,9 @@ A formatter that quietly changes a string literal or drops a comment is worse th
 
 ## Decision
 
-After every successful format, Querylet compares the input and the output in a canonical form. Code is compared without whitespace and without letter case. String literals, quoted identifiers and comments must match exactly. If they differ, the result is still shown, with a warning that it needs review.
+After every successful format, Querylet compares the input and the output in a canonical form. Code is compared without letter case and without whitespace, except where a space is all that separates two words. The kind of each segment is compared too, so code that turns into a comment (`- -1` into `--1`) is a difference. String literals, quoted identifiers and comments must match exactly. If they differ, the result is still shown, with a warning that it needs review.
 
-To find where strings, quoted identifiers and comments begin and end, Querylet uses a small lexical scanner (`src/lib/sqlScanner.ts`). It does not parse SQL. Its rules come from the dialect definition: bracketed identifiers, backtick identifiers, dollar-quoted strings, `E'...'` strings, backslash escapes and `#` comments. The same scanner supports statement counts and T-SQL `GO` splitting, so a semicolon or `GO` inside a string is never counted.
+To find where strings, quoted identifiers and comments begin and end, Querylet uses a small lexical scanner (`src/lib/sqlScanner.ts`). It does not parse SQL. Its rules come from the dialect definition: bracketed identifiers, backtick identifiers, dollar-quoted strings, `E'...'` strings, Oracle `q'[...]'` strings, backslash escapes and `#` comments. The same scanner supports statement counts and T-SQL `GO` splitting, so a semicolon or `GO` inside a string is never counted.
 
 ## Alternatives considered
 

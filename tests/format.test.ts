@@ -247,6 +247,14 @@ describe('formatSql: semantic preservation', () => {
     }
   })
 
+  it.each([
+    ['oracle', "select q'!it's  ok!' x from dual"],
+    ['mysql', String.raw`select "x\"y  z" from t # note`],
+  ] as const)('does not warn about valid %s strings', (dialect, sql) => {
+    const result = formatSql(sql, { ...DEFAULT_PREFERENCES, dialect })
+    expect(result.ok && result.warning).toBeUndefined()
+  })
+
   it('exposes the warning text used when content changes', () => {
     expect(CONTENT_CHANGED_WARNING).toMatch(/Review it/)
   })

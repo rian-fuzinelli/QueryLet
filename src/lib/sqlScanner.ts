@@ -17,6 +17,8 @@ export interface Segment {
 }
 
 const IDENT_CHAR = /[A-Za-z0-9_$]/
+const WORD_CHAR = /[\p{L}\p{N}_$@#]/u
+const CLOSING_BRACKET: Record<string, string> = { '[': ']', '{': '}', '(': ')', '<': '>' }
 const DOLLAR_TAG = /^\$([A-Za-z_][A-Za-z0-9_]*)?\$/
 
 export function scanSql(sql: string, dialectId: DialectId): Segment[] {
@@ -66,10 +68,13 @@ export function scanSql(sql: string, dialectId: DialectId): Segment[] {
       const isEscapeString =
         dialect.backslashStrings ||
         (dialect.escapeStrings && (prev === 'E' || prev === 'e') && !IDENT_CHAR.test(sql[i - 2] ?? ''))
-      end = scanQuoted(sql, i, "'", isEscapeString)
+      end =
+        dialect.alternativeQuotes && isAlternativeQuote(sql, i)
+          ? scanAlternativeQuote(sql, i)
+          : scanQuoted(sql, i, "'", isEscapeString)
     } else if (ch === '"') {
       kind = 'quoted-identifier'
-      end = scanQuoted(sql, i, '"', false)
+      end = scanQuoted(sql, i, '"', dialect.backslashStrings)
     } else if (ch === '`' && dialect.backtickIdentifiers) {
       kind = 'quoted-identifier'
       end = scanQuoted(sql, i, '`', false)
@@ -97,6 +102,19 @@ export function scanSql(sql: string, dialectId: DialectId): Segment[] {
   }
   flushCode(length)
   return segments
+}
+
+/** Whether the quote at `start` follows a standalone `q` or `nq` prefix. */
+function isAlternativeQuote(sql: string, start: number): boolean {
+  const prefix = /(?:^|[^A-Za-z0-9_$#])n?q$/i
+  return prefix.test(sql.slice(Math.max(0, start - 3), start))
+}
+
+/** `q'[ ... ]'`: ends at the matching delimiter followed by a quote, so quotes inside need no escaping. */
+function scanAlternativeQuote(sql: string, start: number): number {
+  const open = sql[start + 1] ?? ''
+  const close = sql.indexOf(`${CLOSING_BRACKET[open] ?? open}'`, start + 2)
+  return close === -1 ? sql.length : close + 2
 }
 
 /** Returns the index just past the closing quote (or the end of input). */
@@ -138,18 +156,34 @@ export function maskNonCode(sql: string, dialectId: DialectId): string {
  * letter case. String literals and quoted identifiers must match exactly;
  * code and comments are compared without whitespace, case-insensitively for
  * code.
+ *
+ * Whitespace that carries meaning is kept: the gap between two words (`a b` is
+ * not `ab`) and the kind of each segment, so that code turned into a comment
+ * (`- -1` into `--1`, or a line pulled up into a `--` comment) is a difference.
  */
 export function canonicalize(sql: string, dialectId: DialectId): string {
   return scanSql(sql, dialectId)
-    .map((segment) => {
-      switch (segment.kind) {
-        case 'code':
-          return segment.text.replace(/\s+/g, '').toLowerCase()
-        case 'comment':
-          return segment.text.replace(/\s+/g, '')
-        default:
-          return segment.text
-      }
-    })
-    .join('')
+    .map(({ kind, text }) => ({ kind, text: canonicalText(kind, text) }))
+    .filter(({ text }) => text !== '')
+    .map(({ kind, text }) => `${kind}:${text}`)
+    .join('\n')
+}
+
+function canonicalText(kind: SegmentKind, text: string): string {
+  switch (kind) {
+    case 'code':
+      return removeInsignificantSpaces(text).toLowerCase()
+    case 'comment':
+      return text.replace(/\s+/g, '')
+    default:
+      return text
+  }
+}
+
+/** Drops whitespace, except for one space where it is all that separates two words. */
+function removeInsignificantSpaces(code: string): string {
+  return code.replace(/\s+/g, (gap, offset: number) => {
+    const separatesWords = WORD_CHAR.test(code[offset - 1] ?? '') && WORD_CHAR.test(code[offset + gap.length] ?? '')
+    return separatesWords ? ' ' : ''
+  })
 }

@@ -52,7 +52,7 @@ The public site is the formatter alone: it has no sign-in, and saving and sharin
 
 - **Seven dialects**, switchable at any time, each with its own syntax rules.
 - **A real SQL editor.** [CodeMirror 6](https://codemirror.net/) with dialect-aware highlighting, line numbers, bracket matching, undo history and automatic indentation.
-- **A safety check on every result.** Code is compared with whitespace removed and keyword case ignored. String literals, quoted identifiers and comments must match exactly. If they do not, the output is shown with a warning.
+- **A safety check on every result.** Code is compared ignoring letter case and spacing, except where a space separates two words, and code that became part of a comment counts as a change. String literals, quoted identifiers and comments must match exactly. If they do not, the output is shown with a warning.
 - **T-SQL `GO` batches.** `GO` and `GO n` stay on their own lines.
 - **Errors that keep your input.** If the SQL cannot be parsed, the input is untouched and **Go to line** jumps to the reported position.
 - **Preferences saved in your browser:** keyword case, indentation (2 spaces, 4 spaces, tabs), blank lines between statements, `AND` / `OR` placement, and whether case applies to data types.
@@ -193,6 +193,7 @@ The optional API lives in [`api/`](api/README.md) and has its own gate: `dotnet 
 Querylet formats SQL with [sql-formatter](https://github.com/sql-formatter-org/sql-formatter) 15, which is a formatter and not a full parser for any dialect. Where a limitation is pinned by a test, it is in [`tests/format.test.ts`](tests/format.test.ts), so a library upgrade that changes the behaviour is noticed.
 
 - **Identifiers that are also keywords are cased like keywords.** A column named `month` becomes `MONTH` with uppercase keywords. This is harmless where identifiers are case-insensitive. **A SQL Server database with a case-sensitive collation can treat `MONTH` and `month` as different names**; if you use one, choose lowercase keywords or quote such identifiers.
+- **The check looks at words and segments, not at grammar.** A space added or removed inside an operator, such as `> =` for `>=`, is not reported.
 - **T-SQL table hints** such as `WITH (NOLOCK)` are laid out as if they started a `WITH` clause. The SQL is unchanged; only the layout looks odd.
 - **The T-SQL `OUTPUT` clause** is not recognised as a clause, so it stays on the line of the preceding expression and keeps its original case.
 - **PostgreSQL dollar-quoted bodies** (`$$ ... $$`), such as function bodies, are left exactly as written.

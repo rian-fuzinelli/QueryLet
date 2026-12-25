@@ -28,6 +28,24 @@ describe('scanSql', () => {
   })
 })
 
+describe('dialect-specific strings', () => {
+  it.each(["q'[it's  a -- b]'", "Q'{x'y}'", "q'<a>'", "q'(a)'", "q'!it's ok!'", "nq'|a'b|'"])('reads the Oracle literal %s as one string', (literal) => {
+    const segments = scanSql(`select ${literal} from dual`, 'oracle')
+    expect(segments.map((s) => s.kind)).toEqual(['code', 'string', 'code'])
+    expect(segments[1].text).toBe(literal.slice(literal.indexOf("'")))
+  })
+
+  it('does not mistake an identifier ending in q for an Oracle literal', () => {
+    const segments = scanSql("select seq'a', 'b' from dual", 'oracle')
+    expect(segments.filter((s) => s.kind === 'string').map((s) => s.text)).toEqual(["'a'", "'b'"])
+  })
+
+  it.each(['mysql', 'mariadb'] as const)('honours backslash escapes in double quotes in %s', (dialect) => {
+    const quoted = scanSql(String.raw`select "x\"y", b`, dialect).filter((s) => s.kind === 'quoted-identifier')
+    expect(quoted.map((s) => s.text)).toEqual([String.raw`"x\"y"`])
+  })
+})
+
 describe('maskNonCode', () => {
   it('blanks out literals and comments but keeps length and newlines', () => {
     const sql = "a 'x;y'\n-- z;\nb"
@@ -45,6 +63,23 @@ describe('canonicalize', () => {
 
   it('detects changes inside string literals', () => {
     expect(canonicalize("select 'A'", 'postgresql')).not.toBe(canonicalize("select 'a'", 'postgresql'))
+  })
+
+  it.each([
+    ['a minus sign pair that became a comment', 'select a - -1', 'select a --1'],
+    ['code swallowed by a line comment', 'select a -- note\nfrom t', 'select a -- note from t'],
+    ['two words joined into one', 'select a b from t', 'select ab from t'],
+    ['one word split in two', 'select ab from t', 'select a b from t'],
+  ])('detects %s', (_, before, after) => {
+    expect(canonicalize(before, 'postgresql')).not.toBe(canonicalize(after, 'postgresql'))
+  })
+
+  it.each([
+    ['around operators and punctuation', 'select a+b,count( * )from t', 'SELECT a + b, count(*) FROM t'],
+    ['between a comment and the code around it', 'select/* x */a', 'SELECT /* x */ a'],
+    ['at the end of a line comment', 'select a--x\n  from t', 'SELECT\n  a --x\nFROM\n  t'],
+  ])('ignores spacing %s', (_, before, after) => {
+    expect(canonicalize(before, 'postgresql')).toBe(canonicalize(after, 'postgresql'))
   })
 
   it('detects changed tokens', () => {

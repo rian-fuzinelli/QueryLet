@@ -20,8 +20,10 @@ export interface DialectDefinition {
   backtickIdentifiers: boolean
   /** `#` starts a line comment. */
   hashComments: boolean
-  /** A backslash escapes the next character in every `'...'` string. */
+  /** A backslash escapes the next character in every `'...'` and `"..."`. */
   backslashStrings: boolean
+  /** Alternative quoting: `q'[it's]'`, `nq'{...}'`. */
+  alternativeQuotes: boolean
   /** `GO` on its own line separates batches (a client command, not SQL). */
   batchSeparator: boolean
 }
@@ -37,6 +39,7 @@ export const DIALECTS: Record<DialectId, DialectDefinition> = {
     backtickIdentifiers: false,
     hashComments: false,
     backslashStrings: false,
+    alternativeQuotes: false,
     batchSeparator: false,
   },
   mysql: {
@@ -49,6 +52,7 @@ export const DIALECTS: Record<DialectId, DialectDefinition> = {
     backtickIdentifiers: true,
     hashComments: true,
     backslashStrings: true,
+    alternativeQuotes: false,
     batchSeparator: false,
   },
   mariadb: {
@@ -61,6 +65,7 @@ export const DIALECTS: Record<DialectId, DialectDefinition> = {
     backtickIdentifiers: true,
     hashComments: true,
     backslashStrings: true,
+    alternativeQuotes: false,
     batchSeparator: false,
   },
   sqlite: {
@@ -73,6 +78,7 @@ export const DIALECTS: Record<DialectId, DialectDefinition> = {
     backtickIdentifiers: true,
     hashComments: false,
     backslashStrings: false,
+    alternativeQuotes: false,
     batchSeparator: false,
   },
   tsql: {
@@ -85,6 +91,7 @@ export const DIALECTS: Record<DialectId, DialectDefinition> = {
     backtickIdentifiers: false,
     hashComments: false,
     backslashStrings: false,
+    alternativeQuotes: false,
     batchSeparator: true,
   },
   oracle: {
@@ -97,6 +104,7 @@ export const DIALECTS: Record<DialectId, DialectDefinition> = {
     backtickIdentifiers: false,
     hashComments: false,
     backslashStrings: false,
+    alternativeQuotes: true,
     batchSeparator: false,
   },
   db2: {
@@ -109,6 +117,7 @@ export const DIALECTS: Record<DialectId, DialectDefinition> = {
     backtickIdentifiers: false,
     hashComments: false,
     backslashStrings: false,
+    alternativeQuotes: false,
     batchSeparator: false,
   },
 }
