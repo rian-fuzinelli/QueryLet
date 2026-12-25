@@ -7,14 +7,14 @@
 <p align="center"><strong>Make SQL readable.</strong><br />A free, open-source SQL formatter that runs entirely in your browser.</p>
 
 <p align="center">
-  <a href="https://github.com/rian-fuzinelli/querylet/actions/workflows/ci.yml"><img alt="CI" src="https://github.com/rian-fuzinelli/querylet/actions/workflows/ci.yml/badge.svg" /></a>
+  <a href="https://github.com/rianfuzinelli/querylet/actions/workflows/ci.yml"><img alt="CI" src="https://github.com/rianfuzinelli/querylet/actions/workflows/ci.yml/badge.svg" /></a>
   <a href="LICENSE"><img alt="License: MIT" src="https://img.shields.io/badge/license-MIT-6c5ce7" /></a>
   <img alt="Node 20+" src="https://img.shields.io/badge/node-%3E%3D20-3c873a" />
 </p>
 
 ![Querylet formatting a PostgreSQL query in dark mode](docs/screenshots/workspace-dark.png)
 
-**[Open Querylet](https://rian-fuzinelli.github.io/QueryLet/)** and format a query. Nothing to install.
+**[Open Querylet](https://rianfuzinelli.github.io/QueryLet/)** and format a query. Nothing to install.
 
 ## Contents
 
@@ -91,7 +91,7 @@ Adding a dialect is described in [ADR-0005](docs/adr/0005-dialect-registry.md).
 Requirements: Node.js 20 or newer (`.nvmrc` pins 22) and npm.
 
 ```bash
-git clone https://github.com/rian-fuzinelli/querylet.git
+git clone https://github.com/rianfuzinelli/querylet.git
 cd querylet
 npm install
 npm run dev
@@ -106,7 +106,7 @@ npm run build     # outputs to dist/
 npm run preview   # serves the production build locally
 ```
 
-The site at [rian-fuzinelli.github.io/QueryLet](https://rian-fuzinelli.github.io/QueryLet/) is deployed by CI from `main`, once every check passes. It is built with `VITE_ACCOUNTS=off`, which leaves out sign-in and saving.
+The site at [rianfuzinelli.github.io/QueryLet](https://rianfuzinelli.github.io/QueryLet/) is deployed by CI from `main`, once every check passes. It is built with `VITE_ACCOUNTS=off`, which leaves out sign-in and saving.
 
 ## Usage
 
