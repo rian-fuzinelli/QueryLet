@@ -77,6 +77,7 @@ jobs:
       - uses: actions/setup-dotnet@v6
         with:
           global-json-file: api/global.json
+      - run: dotnet format Querylet.Api.slnx --verify-no-changes
       - run: dotnet test tests/Querylet.Api.${{ matrix.suite }}
 
   deploy:
